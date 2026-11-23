@@ -21,7 +21,7 @@ and the official **Plugin Check** tool reports no errors and no warnings (run it
    cd svn-globalquran && svn add --force . && svn ci -m "2.0.0: rewrite (API key required, verse cards, block, widget)"
    ```
    The old files (`gq_admin.php`, `screenshot-1.jpg`) disappear with `--delete`.
-3. Optional, makes the listing look finished: banners `banner-772x250.png` and `banner-1544x500.png`, and screenshots `screenshot-1.png` ... (describe them under `== Screenshots ==` in readme.txt), into `assets/`.
+3. The listing images are ready and `make svn` puts them in `assets/`: icons, `banner-772x250.png`, `banner-1544x500.png` and five screenshots (described under `== Screenshots ==` in readme.txt). The banner is rebuilt from `wordpress-org/src/banner.html` with headless Chrome.
 
 ## Draft reply
 
