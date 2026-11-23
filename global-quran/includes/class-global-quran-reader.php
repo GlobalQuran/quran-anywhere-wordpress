@@ -5,7 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-class GQ_Reader {
+class Global_Quran_Reader {
 
 	public static function init() {
 		add_shortcode( 'globalquran', array( __CLASS__, 'shortcode' ) );
@@ -27,23 +27,23 @@ class GQ_Reader {
 
 	/** $atts holds only what this one reader overrides; everything else comes from the settings. */
 	public static function render( array $atts ) {
-		$gate = GQ_Plugin::gate();
+		$gate = Global_Quran_Plugin::gate();
 		if ( $gate !== null ) {
 			return $gate;
 		}
-		$s = GQ_Settings::all();
+		$s = Global_Quran_Settings::all();
 		if ( $s['audience'] === 'logged_in' && ! is_user_logged_in() ) {
 			return '';
 		}
 
 		$surah = isset( $atts['surah'] ) && $atts['surah'] !== '' ? (int) $atts['surah'] : (int) $s['surah'];
 		$ayah  = isset( $atts['ayah'] ) && $atts['ayah'] !== '' ? (int) $atts['ayah'] : (int) $s['ayah'];
-		$theme = GQ_Settings::pick( $atts['theme'] ?? $s['theme'], array( 'day', 'night', 'auto' ), 'day' );
-		$font  = GQ_Settings::pick( $atts['font'] ?? $s['font'], array( 'mushaf', 'amiri', 'me' ), 'mushaf' );
-		$acc   = GQ_Settings::hex( $atts['accent'] ?? $s['accent'], 'd5b75b' );
-		$side  = array_key_exists( 'sidebar', $atts ) ? GQ_Settings::bool( $atts['sidebar'] ) : (bool) $s['sidebar'];
-		$play  = array_key_exists( 'player', $atts ) ? GQ_Settings::bool( $atts['player'] ) : (bool) $s['player'];
-		$login = array_key_exists( 'login', $atts ) ? GQ_Settings::bool( $atts['login'] ) : (bool) $s['login'];
+		$theme = Global_Quran_Settings::pick( $atts['theme'] ?? $s['theme'], array( 'day', 'night', 'auto' ), 'day' );
+		$font  = Global_Quran_Settings::pick( $atts['font'] ?? $s['font'], array( 'mushaf', 'amiri', 'me' ), 'mushaf' );
+		$acc   = Global_Quran_Settings::hex( $atts['accent'] ?? $s['accent'], 'd5b75b' );
+		$side  = array_key_exists( 'sidebar', $atts ) ? Global_Quran_Settings::bool( $atts['sidebar'] ) : (bool) $s['sidebar'];
+		$play  = array_key_exists( 'player', $atts ) ? Global_Quran_Settings::bool( $atts['player'] ) : (bool) $s['player'];
+		$login = array_key_exists( 'login', $atts ) ? Global_Quran_Settings::bool( $atts['login'] ) : (bool) $s['login'];
 		// a verse card's "Read in full" link opens the reader at that verse: ?gq=2:255
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, digits only
 		$gq = isset( $_GET['gq'] ) && is_string( $_GET['gq'] ) ? sanitize_text_field( wp_unslash( $_GET['gq'] ) ) : '';
@@ -55,7 +55,7 @@ class GQ_Reader {
 		$h     = max( 200, min( 3000, $h ?: 720 ) );
 
 		if ( isset( $atts['translation'] ) ) {
-			$trs = GQ_Settings::bool( $atts['translation'] ) ? GQ_Settings::clean_ids( $atts['translation'] ) : array();
+			$trs = Global_Quran_Settings::bool( $atts['translation'] ) ? Global_Quran_Settings::clean_ids( $atts['translation'] ) : array();
 		} else {
 			$trs = (array) $s['translations'];
 		}
@@ -66,7 +66,7 @@ class GQ_Reader {
 			'theme' => $theme,
 			'font'  => $font,
 			'tr'    => implode( ',', $trs ),
-			'key'   => GQ_Settings::clean_key( $s['api_key'] ),
+			'key'   => Global_Quran_Settings::clean_key( $s['api_key'] ),
 		);
 		if ( $surah >= 1 && $surah <= 114 ) {
 			$q['surah'] = $surah;
@@ -85,15 +85,15 @@ class GQ_Reader {
 			$q['login'] = '0';
 		}
 		if ( trim( (string) $s['api_url'] ) !== '' ) {
-			$q['api'] = GQ_Settings::api_base();
+			$q['api'] = Global_Quran_Settings::api_base();
 		}
 
-		$src = GQ_Settings::reader_base() . '/?' . http_build_query( $q, '', '&', PHP_QUERY_RFC3986 );
+		$src = Global_Quran_Settings::reader_base() . '/?' . http_build_query( $q, '', '&', PHP_QUERY_RFC3986 );
 
 		return sprintf(
 			'<div class="gq-reader"><iframe src="%s" title="%s" loading="lazy" allow="autoplay" allowtransparency="true" style="display:block;width:100%%;max-width:100%%;border:0;background:transparent;height:%dpx"></iframe></div>',
 			esc_url( $src ),
-			esc_attr__( 'Quran reader, GlobalQuran.com', 'globalquran' ),
+			esc_attr__( 'Quran reader, GlobalQuran.com', 'global-quran' ),
 			$h
 		);
 	}

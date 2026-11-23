@@ -6,7 +6,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-class GQ_Verse {
+class Global_Quran_Verse {
 
 	const MAX_AYAHS = 50;
 
@@ -16,8 +16,8 @@ class GQ_Verse {
 	}
 
 	public static function register_assets() {
-		wp_register_style( 'gq-card', GQ_URL . 'assets/css/card.css', array(), GQ_VERSION );
-		wp_register_script( 'gq-card', GQ_URL . 'assets/js/card.js', array(), GQ_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_register_style( 'gq-card', GLOBAL_QURAN_URL . 'assets/css/card.css', array(), GLOBAL_QURAN_VERSION );
+		wp_register_script( 'gq-card', GLOBAL_QURAN_URL . 'assets/js/card.js', array(), GLOBAL_QURAN_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
 
 	public static function shortcode( $atts ) {
@@ -36,11 +36,11 @@ class GQ_Verse {
 	}
 
 	public static function render( array $atts ) {
-		$gate = GQ_Plugin::gate();
+		$gate = Global_Quran_Plugin::gate();
 		if ( $gate !== null ) {
 			return $gate;
 		}
-		$s = GQ_Settings::all();
+		$s = Global_Quran_Settings::all();
 
 		// which verse(s)
 		$surah = isset( $atts['surah'] ) ? (int) $atts['surah'] : 0;
@@ -59,9 +59,9 @@ class GQ_Verse {
 			$to = (int) $atts['to'];
 		}
 		if ( $surah < 1 || $surah > 114 ) {
-			return self::problem( __( 'Global Quran verse card: choose a surah (1 to 114).', 'globalquran' ) );
+			return self::problem( __( 'Global Quran verse card: choose a surah (1 to 114).', 'global-quran' ) );
 		}
-		$surahs = GQ_API::surahs();
+		$surahs = Global_Quran_API::surahs();
 		$count  = isset( $surahs[ $surah ] ) ? (int) $surahs[ $surah ]['ayahs'] : 286;
 		$from   = $from > 0 ? min( $from, $count ) : 1;
 		$to     = $to > 0 ? min( max( $to, $from ), $count ) : ( $from > 1 || isset( $atts['ayah'] ) ? $from : $count );
@@ -70,19 +70,19 @@ class GQ_Verse {
 		}
 
 		// how it looks
-		$style    = GQ_Settings::pick( $atts['style'] ?? $s['v_style'], array( 'day', 'night', 'match' ), 'day' );
-		$font     = GQ_Settings::pick( $atts['font'] ?? $s['v_font'], array( 'mushaf', 'amiri', 'kfc', 'me' ), 'mushaf' );
-		$size     = GQ_Settings::pick( $atts['size'] ?? $s['v_size'], array( 's', 'm', 'l' ), 'm' );
-		$align    = GQ_Settings::pick( $atts['align'] ?? $s['v_align'], array( 'center', 'start' ), 'center' );
-		$tajweed  = array_key_exists( 'tajweed', $atts ) ? GQ_Settings::bool( $atts['tajweed'] ) : (bool) $s['v_tajweed'];
+		$style    = Global_Quran_Settings::pick( $atts['style'] ?? $s['v_style'], array( 'day', 'night', 'match' ), 'day' );
+		$font     = Global_Quran_Settings::pick( $atts['font'] ?? $s['v_font'], array( 'mushaf', 'amiri', 'kfc', 'me' ), 'mushaf' );
+		$size     = Global_Quran_Settings::pick( $atts['size'] ?? $s['v_size'], array( 's', 'm', 'l' ), 'm' );
+		$align    = Global_Quran_Settings::pick( $atts['align'] ?? $s['v_align'], array( 'center', 'start' ), 'center' );
+		$tajweed  = array_key_exists( 'tajweed', $atts ) ? Global_Quran_Settings::bool( $atts['tajweed'] ) : (bool) $s['v_tajweed'];
 		$tajweed  = $tajweed && $font !== 'me'; // the colours are drawn through text; Me Quran cannot
-		$show_ar  = array_key_exists( 'arabic', $atts ) ? GQ_Settings::bool( $atts['arabic'] ) : (bool) $s['v_arabic'];
-		$show_ref = array_key_exists( 'reference', $atts ) ? GQ_Settings::bool( $atts['reference'] ) : (bool) $s['v_reference'];
-		$listen   = array_key_exists( 'listen', $atts ) ? GQ_Settings::bool( $atts['listen'] ) : (bool) $s['v_listen'];
-		$read     = array_key_exists( 'link', $atts ) ? GQ_Settings::bool( $atts['link'] ) : (bool) $s['v_read'];
+		$show_ar  = array_key_exists( 'arabic', $atts ) ? Global_Quran_Settings::bool( $atts['arabic'] ) : (bool) $s['v_arabic'];
+		$show_ref = array_key_exists( 'reference', $atts ) ? Global_Quran_Settings::bool( $atts['reference'] ) : (bool) $s['v_reference'];
+		$listen   = array_key_exists( 'listen', $atts ) ? Global_Quran_Settings::bool( $atts['listen'] ) : (bool) $s['v_listen'];
+		$read     = array_key_exists( 'link', $atts ) ? Global_Quran_Settings::bool( $atts['link'] ) : (bool) $s['v_read'];
 		$reciter  = isset( $atts['reciter'] ) && $atts['reciter'] !== '' ? (string) $atts['reciter'] : (string) $s['v_reciter'];
 		if ( isset( $atts['translation'] ) ) {
-			$trs = GQ_Settings::bool( $atts['translation'] ) ? GQ_Settings::clean_ids( $atts['translation'] ) : array();
+			$trs = Global_Quran_Settings::bool( $atts['translation'] ) ? Global_Quran_Settings::clean_ids( $atts['translation'] ) : array();
 		} else {
 			$trs = $s['v_translation'] ? (array) $s['v_translations'] : array();
 		}
@@ -93,12 +93,12 @@ class GQ_Verse {
 		// the mushaf font draws one glyph per word from the page fonts (tajweed colours live inside them); if that data cannot be had, the card shows plain text
 		$qcf = array();
 		if ( $font === 'mushaf' && $show_ar ) {
-			$qcf = GQ_API::qcf_range( $surah, $from, $to );
+			$qcf = Global_Quran_API::qcf_range( $surah, $from, $to );
 			if ( ! $qcf ) {
 				$font = 'amiri';
 			}
 		}
-		$data = GQ_API::surah_text( $surah, $trs, $tajweed && $font !== 'mushaf' ? 'quran-tajweed' : 'quran-uthmani' );
+		$data = Global_Quran_API::surah_text( $surah, $trs, $tajweed && $font !== 'mushaf' ? 'quran-tajweed' : 'quran-uthmani' );
 		if ( is_wp_error( $data ) ) {
 			return self::problem( $data->get_error_message() );
 		}
@@ -121,18 +121,18 @@ class GQ_Verse {
 					. ' <span class="gq-n">&#xFD3F;' . esc_html( self::arabic_digits( $n ) ) . '&#xFD3E;</span>';
 			}
 			if ( $listen && ! empty( $data['g'][ $n ] ) ) {
-				$u = GQ_API::audio_url( $reciter, $data['g'][ $n ] ) ?: GQ_API::audio_url( 'ar.alafasy', $data['g'][ $n ] );
+				$u = Global_Quran_API::audio_url( $reciter, $data['g'][ $n ] ) ?: Global_Quran_API::audio_url( 'ar.alafasy', $data['g'][ $n ] );
 				if ( $u ) {
 					$audio[] = $u;
 				}
 			}
 		}
 		if ( $ar_html === '' ) {
-			return self::problem( __( 'Those ayahs were not found in this surah.', 'globalquran' ) );
+			return self::problem( __( 'Those ayahs were not found in this surah.', 'global-quran' ) );
 		}
 
 		// Translations
-		$names = GQ_API::translations();
+		$names = Global_Quran_API::translations();
 		$tr_html = '';
 		foreach ( $trs as $id ) {
 			if ( empty( $data['tr'][ $id ] ) ) {
@@ -159,11 +159,11 @@ class GQ_Verse {
 			$meta .= '<span class="gq-ref">' . esc_html( trim( $name . ' · ' . $surah . ':' . $range, ' ·' ) ) . '</span>';
 		}
 		if ( $audio ) {
-			$meta .= '<button type="button" class="gq-play" aria-label="' . esc_attr__( 'Listen', 'globalquran' ) . '" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path class="gq-i-play" d="M8 5v14l11-7z"/><path class="gq-i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>';
+			$meta .= '<button type="button" class="gq-play" aria-label="' . esc_attr__( 'Listen', 'global-quran' ) . '" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path class="gq-i-play" d="M8 5v14l11-7z"/><path class="gq-i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>';
 			wp_enqueue_script( 'gq-card' );
 		}
 		if ( $read ) {
-			$meta .= '<a class="gq-more" href="' . esc_url( self::read_url( $surah, $from ) ) . '">' . esc_html__( 'Read in full', 'globalquran' ) . '</a>';
+			$meta .= '<a class="gq-more" href="' . esc_url( self::read_url( $surah, $from ) ) . '">' . esc_html__( 'Read in full', 'global-quran' ) . '</a>';
 		}
 
 		$classes = array( 'gq-card', 'gq-' . $style, 'gq-font-' . $font, 'gq-sz-' . $size, 'gq-al-' . $align );
@@ -213,7 +213,7 @@ class GQ_Verse {
 				continue;
 			}
 			self::$declared[ $p ] = true;
-			$base = GQ_API::ASSETS_HOST . '/fonts/qcf/';
+			$base = Global_Quran_API::ASSETS_HOST . '/fonts/qcf/';
 			$css .= '@font-face{font-family:QCF2P' . $p . ';src:url(' . $base . 'v2-p' . $p . '.woff2) format("woff2");font-display:block}'
 				. '@font-face{font-family:QCF4P' . $p . ';src:url(' . $base . 'v4-p' . $p . '.woff2) format("woff2");font-display:block}'
 				. '.gq-g.p' . $p . '{font-family:QCF2P' . $p . '}.gq-tj .gq-g.p' . $p . '{font-family:QCF4P' . $p . ',QCF2P' . $p . '}';
@@ -222,11 +222,11 @@ class GQ_Verse {
 	}
 
 	private static function read_url( $surah, $ayah ) {
-		$page = (int) GQ_Settings::get( 'quran_page' );
+		$page = (int) Global_Quran_Settings::get( 'quran_page' );
 		if ( $page && get_post_status( $page ) === 'publish' ) {
 			return add_query_arg( 'gq', $surah . ':' . $ayah, get_permalink( $page ) );
 		}
-		return GQ_Settings::reader_base() . '/' . $surah . ':' . $ayah;
+		return Global_Quran_Settings::reader_base() . '/' . $surah . ':' . $ayah;
 	}
 
 	private static function problem( $msg ) {

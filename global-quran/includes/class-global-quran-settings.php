@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-class GQ_Settings {
+class Global_Quran_Settings {
 
 	const OPTION     = 'globalquran_settings';
 	const DB_VERSION = 2;
@@ -140,7 +140,7 @@ class GQ_Settings {
 		$in  = is_array( $in ) ? $in : array();
 		$out = $old;
 
-		// the key itself is only saved by the Verify button (GQ_Admin::ajax_save_key), never by a plain form post
+		// the key itself is only saved by the Verify button (Global_Quran_Admin::ajax_save_key), never by a plain form post
 		if ( array_key_exists( 'api_url', $in ) ) {
 			$out['api_url'] = trim( (string) $in['api_url'] ) === '' ? '' : esc_url_raw( trim( (string) $in['api_url'] ) );
 		}

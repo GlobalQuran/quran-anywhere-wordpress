@@ -14,7 +14,7 @@
 		"islam",
 		"global quran"
 	],
-	"textdomain": "globalquran",
+	"textdomain": "global-quran",
 	"attributes": {
 		"surah": {
 			"type": "number",
