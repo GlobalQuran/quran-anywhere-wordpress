@@ -54,6 +54,14 @@ This plugin connects to services run by Global Quran (GlobalQuran.com):
 
 Terms and privacy: https://globalquran.com/privacy.html
 
+== Screenshots ==
+
+1. A verse card in the Global Quran Mushaf font with tajweed colours, the Day look and its golden frame, with a Listen button.
+2. The full reader on a page of your site: read, translate, listen.
+3. Verse card settings with a live preview: verse, translations, font, look and size.
+4. Reader settings with a live preview of the real reader.
+5. The Start screen once your free API key is saved.
+
 == Installation ==
 
 1. Install and activate the plugin (or update the old one: it keeps the same folder).
