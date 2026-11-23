@@ -1,0 +1,147 @@
+/*
+ * Global Quran verse card.
+ * The "day" and "night" looks are the Quran Anywhere reader's own (paper colours, golden frame, tajweed palette);
+ * "match" takes your theme's font and text colour and draws no frame.
+ * The three simple Arabic fonts load from the Global Quran CDN only when a card uses them.
+ */
+@font-face { font-family: "GQ Amiri Quran"; font-display: swap; src: url(https://cdn.globalquran.com/fonts/AmiriQuran-Regular.ttf) format("truetype"); }
+@font-face { font-family: "GQ KFC Naskh"; font-display: swap; src: url(https://cdn.globalquran.com/fonts/KFCNaskh.woff) format("woff"); }
+@font-face { font-family: "GQ Me Quran"; font-display: swap; src: url(https://cdn.globalquran.com/fonts/me_quran-webfont.woff) format("woff"); }
+
+.gq-card {
+	--gq-fz: .55;
+	--gq-f: calc(30px * var(--gq-fz));
+	--gq-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+	--gq-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--gq-arfont: "GQ Amiri Quran", "Amiri", "Geeza Pro", "Traditional Arabic", serif;
+	--gq-ars: 30px;
+	position: relative;
+	box-sizing: border-box;
+	max-width: 640px;
+	margin: 1.5em auto;
+	padding: 0;
+	border: 0;
+	text-align: center;
+	font-size: 16px;
+	line-height: 1.5;
+}
+.gq-card *, .gq-card *::before, .gq-card *::after { box-sizing: border-box; }
+.gq-card.gq-al-start { text-align: start; }
+
+/* ---- the two Global Quran looks ---- */
+.gq-day {
+	--gq-pa: #e6e6e2; --gq-pb: #f4f4f1; --gq-pc: #fbfbf9;
+	--gq-ink: #131313; --gq-sub: #4c4c4c; --gq-cite: #8a7027; --gq-gold: #a58a3a; --gq-line: rgba(165,138,58,.45);
+	--tj-h: #9aa3a0; --tj-s: #9aa3a0; --tj-l: #9aa3a0; --tj-n: #c0a000; --tj-p: #ff8000; --tj-m: #c00000; --tj-o: #e00000;
+	--tj-q: #20a0ff; --tj-c: #00b000; --tj-f: #00b000; --tj-w: #4040e0; --tj-i: #00b000; --tj-a: #4040e0; --tj-u: #4040e0; --tj-d: #4040e0; --tj-b: #4040e0; --tj-g: #00b000;
+}
+.gq-night {
+	--gq-pa: #192022; --gq-pb: #263032; --gq-pc: #2e383a;
+	--gq-ink: #efe9d6; --gq-sub: #b9c1bf; --gq-cite: #cfb35a; --gq-gold: #d5b75b; --gq-line: rgba(213,183,91,.4);
+	--tj-h: #8c9896; --tj-s: #8c9896; --tj-l: #8c9896; --tj-n: #e6c84a; --tj-p: #ffa04a; --tj-m: #ff4a4a; --tj-o: #ff5c5c;
+	--tj-q: #5cc0ff; --tj-c: #4cdc5c; --tj-f: #4cdc5c; --tj-w: #8c8cff; --tj-i: #4cdc5c; --tj-a: #8c8cff; --tj-u: #8c8cff; --tj-d: #8c8cff; --tj-b: #8c8cff; --tj-g: #4cdc5c;
+}
+.gq-day, .gq-night {
+	color: var(--gq-ink);
+	background: linear-gradient(90deg, var(--gq-pa), var(--gq-pb) 4%, var(--gq-pc) 14%);
+	border-radius: 8px;
+	box-shadow: 0 8px 22px rgba(15, 28, 26, .3), inset 10px 0 18px -10px rgba(0, 0, 0, .28);
+}
+/* "match my theme": your colours and fonts, a quiet border, no frame */
+.gq-match {
+	--gq-ink: inherit; --gq-sub: inherit; --gq-cite: currentColor; --gq-gold: currentColor; --gq-line: currentColor;
+	--tj-h: #8a948f; --tj-s: #8a948f; --tj-l: #8a948f; --tj-n: #b08d00; --tj-p: #e07000; --tj-m: #c00000; --tj-o: #d00000;
+	--tj-q: #1a8ae6; --tj-c: #009a00; --tj-f: #009a00; --tj-w: #3a3ad0; --tj-i: #009a00; --tj-a: #3a3ad0; --tj-u: #3a3ad0; --tj-d: #3a3ad0; --tj-b: #3a3ad0; --tj-g: #009a00;
+	color: inherit;
+	font-family: inherit;
+	border: 1px solid rgba(128, 128, 128, .35);
+	border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+	border-radius: 12px;
+}
+
+/* ---- the golden frame (the reader's eight pieces, scaled down) ---- */
+.gq-frame { position: absolute; inset: 6px; pointer-events: none; z-index: 2; display: block; }
+.gq-frame i { position: absolute; display: block; background-repeat: no-repeat; }
+.gq-night .gq-frame { filter: brightness(.92); }
+.gq-frame .gq-t { left: var(--gq-f); right: var(--gq-f); top: 0; height: var(--gq-f); background-image: url(../img/frame_tm_4x.webp); background-size: calc(45px * var(--gq-fz)) calc(270px * var(--gq-fz)); background-repeat: repeat-x; }
+.gq-frame .gq-b { left: var(--gq-f); right: var(--gq-f); bottom: 0; height: var(--gq-f); background-image: url(../img/frame_bm_4x.webp); background-size: calc(45px * var(--gq-fz)) calc(487px * var(--gq-fz)); background-position: 0 100%; background-repeat: repeat-x; }
+.gq-frame .gq-l { left: 0; top: var(--gq-f); bottom: var(--gq-f); width: var(--gq-f); background-image: url(../img/frame_ml_4x.webp); background-size: calc(135px * var(--gq-fz)) calc(45px * var(--gq-fz)); background-repeat: repeat-y; }
+.gq-frame .gq-r { right: 0; top: var(--gq-f); bottom: var(--gq-f); width: var(--gq-f); background-image: url(../img/frame_mr_4x.webp); background-size: calc(316px * var(--gq-fz)) calc(45px * var(--gq-fz)); background-position: 100% 0; background-repeat: repeat-y; }
+.gq-frame .gq-tl, .gq-frame .gq-tr, .gq-frame .gq-bl, .gq-frame .gq-br { width: var(--gq-f); height: var(--gq-f); }
+.gq-frame .gq-tl { left: 0; top: 0; background-image: url(../img/frame_tl_4x.webp); background-size: calc(135px * var(--gq-fz)) calc(270px * var(--gq-fz)); }
+.gq-frame .gq-tr { right: 0; top: 0; background-image: url(../img/frame_tr_4x.webp); background-size: calc(316px * var(--gq-fz)) calc(270px * var(--gq-fz)); background-position: 100% 0; }
+.gq-frame .gq-bl { left: 0; bottom: 0; background-image: url(../img/frame_bl_4x.webp); background-size: calc(135px * var(--gq-fz)) calc(487px * var(--gq-fz)); background-position: 0 100%; }
+.gq-frame .gq-br { right: 0; bottom: 0; background-image: url(../img/frame_br_4x.webp); background-size: calc(316px * var(--gq-fz)) calc(487px * var(--gq-fz)); background-position: 100% 100%; }
+
+.gq-in { position: relative; z-index: 1; padding: 18px 20px; }
+.gq-day .gq-in, .gq-night .gq-in { padding: calc(6px + var(--gq-f) + 14px) calc(6px + var(--gq-f) + 16px); }
+.gq-match .gq-in { padding: 20px 22px; }
+
+/* ---- Arabic ---- */
+.gq-font-mushaf { --gq-arfont: inherit; }
+.gq-font-mushaf blockquote.gq-ar { font-family: inherit; font-size: calc(var(--gq-ars) * 1.45); line-height: 2; }
+.gq-font-mushaf .gq-g { font-style: normal; font-weight: 400; font-variant: normal; letter-spacing: 0; text-transform: none; }
+.gq-font-mushaf .gq-w, .gq-font-mushaf .gq-qe { margin-left: .16em; }
+.gq-font-mushaf .gq-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gq-night.gq-tj .gq-g { filter: invert(1) hue-rotate(180deg); }   /* the colour font bakes its black in: flip lightness, keep hues (as the reader does) */
+.gq-font-amiri { --gq-arfont: "GQ Amiri Quran", "Amiri", "Geeza Pro", "Traditional Arabic", serif; }
+.gq-font-kfc { --gq-arfont: "GQ KFC Naskh", "GQ Amiri Quran", "Geeza Pro", serif; }
+.gq-font-me { --gq-arfont: "GQ Me Quran", "Scheherazade New", "Geeza Pro", serif; }
+.gq-sz-s { --gq-ars: 24px; } .gq-sz-m { --gq-ars: 30px; } .gq-sz-l { --gq-ars: 38px; }
+.gq-card blockquote.gq-ar {
+	margin: 0; padding: 0; border: 0; background: none; quotes: none; box-shadow: none;
+	font-family: var(--gq-arfont); font-size: var(--gq-ars); font-style: normal; font-weight: 400;
+	line-height: 2.05; direction: rtl; text-align: center; color: inherit;
+}
+.gq-card.gq-al-start blockquote.gq-ar { text-align: start; }
+.gq-card blockquote.gq-ar::before, .gq-card blockquote.gq-ar::after { content: none; }
+.gq-card blockquote.gq-ar p { margin: 0; padding: 0; font: inherit; color: inherit; }
+.gq-card .gq-n { font-family: var(--gq-arfont); font-size: .55em; color: var(--gq-cite); white-space: nowrap; }
+
+.gq-card .gq-rule { height: 1px; border: 0; margin: 10px auto; background: linear-gradient(90deg, transparent, var(--gq-line), transparent); }
+
+/* ---- translation ---- */
+.gq-card p.gq-tr {
+	margin: 8px 0 0; padding: 0; font-family: var(--gq-serif); font-size: 1.06em; line-height: 1.7; color: var(--gq-sub); text-align: inherit;
+}
+.gq-match p.gq-tr { font-family: inherit; opacity: .85; color: inherit; }
+.gq-card p.gq-tr cite {
+	display: block; margin-top: 2px; font: 700 11px/1.4 var(--gq-ui); font-style: normal; letter-spacing: .07em; text-transform: uppercase; color: var(--gq-cite);
+}
+.gq-match p.gq-tr cite { opacity: .7; }
+
+/* ---- reference, listen, link ---- */
+.gq-card figcaption.gq-meta {
+	display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 12px 0 0; padding: 0;
+	font: 700 11px/1.4 var(--gq-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--gq-cite);
+}
+.gq-card.gq-al-start figcaption.gq-meta { justify-content: flex-start; }
+.gq-card .gq-ref { color: var(--gq-cite); }
+.gq-card .gq-play {
+	display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0;
+	border: 0; border-radius: 50%; background: var(--gq-gold); color: #fff; cursor: pointer; box-shadow: none; line-height: 1;
+}
+.gq-match .gq-play { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
+.gq-card .gq-play svg { fill: currentColor; }
+.gq-card .gq-play .gq-i-pause { display: none; }
+.gq-card .gq-play[aria-pressed="true"] .gq-i-play { display: none; }
+.gq-card .gq-play[aria-pressed="true"] .gq-i-pause { display: inline; }
+.gq-card .gq-play:hover { filter: brightness(1.1); }
+.gq-card .gq-play:focus-visible, .gq-card .gq-more:focus-visible { outline: 2px solid var(--gq-gold); outline-offset: 2px; }
+.gq-card a.gq-more { color: var(--gq-cite); text-decoration: underline; text-underline-offset: 2px; box-shadow: none; border: 0; }
+.gq-card a.gq-more:hover { text-decoration: none; }
+
+/* ---- tajweed (only when the card asks for it) ---- */
+.gq-tj .tj-h, .gq-tj .tj-s, .gq-tj .tj-l { color: var(--tj-h); opacity: .85; }
+.gq-tj .tj-n { color: var(--tj-n); } .gq-tj .tj-p { color: var(--tj-p); } .gq-tj .tj-m, .gq-tj .tj-o { color: var(--tj-m); }
+.gq-tj .tj-q { color: var(--tj-q); } .gq-tj .tj-c, .gq-tj .tj-f, .gq-tj .tj-w { color: var(--tj-c); } .gq-tj .tj-i { color: var(--tj-i); }
+.gq-tj .tj-a { color: var(--tj-a); } .gq-tj .tj-u, .gq-tj .tj-d, .gq-tj .tj-b { color: var(--tj-u); } .gq-tj .tj-g { color: var(--tj-g); }
+
+/* ---- notes for site admins ---- */
+.gq-problem { margin: 1em 0; padding: 10px 14px; border-left: 4px solid #dba617; background: #fcf9e8; color: #3c3a2a; font: 14px/1.5 var(--gq-ui, sans-serif); }
+
+@media (max-width: 480px) {
+	.gq-day .gq-in, .gq-night .gq-in { padding: calc(6px + var(--gq-f) + 10px) calc(6px + var(--gq-f) + 8px); }
+	.gq-sz-l { --gq-ars: 32px; }
+}
+@media (prefers-reduced-motion: no-preference) { .gq-card .gq-play { transition: filter .18s; } }

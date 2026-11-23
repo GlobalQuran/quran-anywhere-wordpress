@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Quran for WordPress: settings page, three directions</title>
+<style>
+  :root { --gold:#a58a3a; --gold-d:#866e1f; --accent:#d5b75b; --ink:#131313; --wp-bg:#f0f0f1; --wp-line:#c3c4c7; --wp-blue:#2271b1; --paper:#fbfbf9; --line:#e2dfd2; --muted:#646970; --ui:-apple-system,"Segoe UI",Roboto,sans-serif; --serif:"Iowan Old Style",Palatino,Georgia,serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 var(--ui); color:#1d2327; background:#2b2b2b; }
+  /* ---------- picker (not part of the plugin) ---------- */
+  .pick { position:sticky; top:0; z-index:50; background:#111; color:#eee; display:flex; gap:8px; align-items:center; padding:10px 16px; flex-wrap:wrap; border-bottom:2px solid var(--gold); }
+  .pick b { color:var(--accent); margin-right:6px; }
+  .pick button { background:#222; color:#ddd; border:1px solid #444; border-radius:20px; padding:6px 14px; cursor:pointer; font:inherit; }
+  .pick button.on { background:var(--gold); color:#fff; border-color:var(--gold); }
+  .pick .sp { flex:1; }
+  .note { max-width:1180px; margin:14px auto 0; color:#cfcfcf; padding:0 16px; font-size:13px; }
+  .note b { color:var(--accent); }
+  /* ---------- faux WordPress admin frame ---------- */
+  .frame { max-width:1240px; margin:14px auto 40px; background:var(--wp-bg); border-radius:8px; overflow:hidden; box-shadow:0 10px 40px #0008; display:grid; grid-template-columns:160px 1fr; min-height:720px; }
+  .wpmenu { background:#1d2327; color:#c3c4c7; padding:8px 0; font-size:13px; }
+  .wpmenu div { padding:7px 14px; }
+  .wpmenu .cur { background:var(--gold); color:#fff; }
+  .wpmenu img { width:16px; height:16px; border-radius:3px; vertical-align:-3px; margin-right:6px; }
+  .main { padding:18px 22px 30px; min-width:0; }
+  .hide { display:none !important; }
+  /* shared pieces */
+  .card { background:#fff; border:1px solid var(--wp-line); border-radius:6px; }
+  .card h3 { margin:0; padding:12px 16px; font-size:14px; border-bottom:1px solid #e0e0e0; }
+  .card .in { padding:14px 16px; }
+  .row { display:grid; grid-template-columns:170px 1fr; gap:6px 16px; padding:10px 0; border-bottom:1px solid #f0f0f1; align-items:start; }
+  .row:last-child { border-bottom:0; }
+  .row label.t { font-weight:600; padding-top:5px; }
+  .row small { display:block; color:var(--muted); margin-top:3px; font-size:12px; }
+  input[type=text], select, input[type=number] { border:1px solid #8c8f94; border-radius:4px; padding:5px 8px; font:inherit; min-width:0; background:#fff; }
+  .seg { display:inline-flex; border:1px solid #8c8f94; border-radius:4px; overflow:hidden; }
+  .seg span { padding:5px 12px; cursor:pointer; background:#fff; border-right:1px solid #dcdcde; }
+  .seg span:last-child { border-right:0; }
+  .seg span.on { background:var(--gold-d); color:#fff; }
+  .sw { display:inline-block; width:34px; height:18px; border-radius:10px; background:#a7aaad; position:relative; cursor:pointer; vertical-align:-4px; }
+  .sw::after { content:""; position:absolute; left:2px; top:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:.15s; }
+  .sw.on { background:var(--gold-d); } .sw.on::after { left:18px; }
+  .btn { display:inline-block; background:var(--gold-d); color:#fff; border:0; border-radius:4px; padding:7px 16px; font:inherit; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--gold-d); border:1px solid var(--gold-d); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { background:#f6f3e6; border:1px solid #e0d7b3; border-radius:14px; padding:2px 10px; font-size:12.5px; }
+  .chip i { font-style:normal; opacity:.55; margin-left:6px; cursor:pointer; }
+  .swatches { display:flex; gap:7px; align-items:center; }
+  .swatches b { width:24px; height:24px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #bbb; cursor:pointer; display:inline-block; }
+  .swatches b.on { box-shadow:0 0 0 2px var(--ink); }
+  code, pre { font:12.5px/1.5 ui-monospace,Menlo,monospace; }
+  pre { background:#1d2327; color:#e8e6dc; padding:12px 14px; border-radius:6px; margin:0; white-space:pre-wrap; word-break:break-all; }
+  pre em { color:var(--accent); font-style:normal; }
+  /* preview mock of the reader */
+  .pv { border-radius:10px; overflow:hidden; border:1px solid var(--line); background:#e6e6e2; transition:.2s; }
+  .pv.night { background:#192022; border-color:#465052; }
+  .pv .bar { display:flex; gap:8px; align-items:center; padding:8px 12px; font-size:12px; color:#555; }
+  .pv.night .bar { color:#9aa5a6; }
+  .pv .bar i { width:7px; height:7px; border-radius:50%; background:var(--pv-acc,#d5b75b); display:inline-block; }
+  .pv .body { display:flex; min-height:210px; }
+  .pv .side { width:84px; padding:10px; border-right:1px solid var(--line); font-size:11px; color:#777; line-height:1.9; }
+  .pv.night .side { border-color:#465052; color:#8b9697; }
+  .pv .page { flex:1; margin:10px; background:#fbfbf9; border:2px solid var(--pv-acc,#d5b75b); border-radius:6px; padding:14px 16px; text-align:center; }
+  .pv.night .page { background:#2e383a; color:#efe9d6; }
+  .pv .ar { font:26px/1.6 "Amiri","Geeza Pro","Traditional Arabic",serif; direction:rtl; margin:2px 0 6px; }
+  .pv .trl { font:italic 13px/1.5 var(--serif); color:#4c4c4c; }
+  .pv.night .trl { color:#b9c1bf; }
+  .pv .cite { font:11px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--pv-acc,#a58a3a); margin-top:6px; }
+  .pv .pl { margin:0 10px 10px; border-radius:12px; background:#ffffffaa; padding:7px 12px; display:flex; gap:10px; align-items:center; font-size:12px; color:#555; }
+  .pv.night .pl { background:#ffffff14; color:#aab3b4; }
+  .pv .pl u { flex:1; height:3px; border-radius:2px; background:linear-gradient(90deg,var(--pv-acc,#d5b75b) 35%,#0002 35%); text-decoration:none; }
+  .pv .cap { text-align:center; font-size:11px; color:#888; padding:0 0 6px; }
+  /* ======== V1 ======== */
+  .v1 .head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .v1 .head img { width:44px; height:44px; border-radius:10px; }
+  .v1 .head h1 { margin:0; font-size:23px; font-weight:600; }
+  .v1 .head small { color:var(--muted); display:block; }
+  .v1 .cols { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:18px; align-items:start; }
+  .v1 .stack { display:grid; gap:14px; }
+  .v1 .sticky { position:sticky; top:12px; display:grid; gap:14px; }
+  /* ======== V2 ======== */
+  .v2 .hero { background:linear-gradient(135deg,#0e0e0e,#26231a); border-radius:8px; padding:20px 24px; display:flex; align-items:center; gap:16px; color:#efe9d6; position:relative; overflow:hidden; }
+  .v2 .hero img { width:62px; height:62px; border-radius:14px; box-shadow:0 0 0 2px #d5b75b66; }
+  .v2 .hero h1 { margin:0; font:600 24px var(--ui); color:#f1e4b3; }
+  .v2 .hero p { margin:2px 0 0; color:#b8b29a; }
+  .v2 .hero .ar { position:absolute; right:22px; top:6px; font:44px/1.3 "Amiri","Geeza Pro",serif; color:#d5b75b; opacity:.9; }
+  .v2 .tabs { display:flex; gap:2px; border-bottom:1px solid var(--wp-line); margin:14px 0 14px; }
+  .v2 .tabs span { padding:9px 16px; cursor:pointer; border:1px solid transparent; border-bottom:0; border-radius:6px 6px 0 0; color:#50575e; }
+  .v2 .tabs span.on { background:#fff; border-color:var(--wp-line); color:#1d2327; font-weight:600; margin-bottom:-1px; box-shadow:inset 0 3px 0 var(--gold); }
+  .v2 .tab { display:none; } .v2 .tab.on { display:block; }
+  .v2 .two { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:18px; align-items:start; }
+  /* ======== V3 ======== */
+  .v3 .top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .v3 .top img { width:36px; height:36px; border-radius:8px; }
+  .v3 .top h1 { margin:0; font-size:20px; font-weight:600; }
+  .v3 .top .sp { flex:1; }
+  .v3 .gridp { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  .v3 .pre { background:#fff; border:2px solid var(--wp-line); border-radius:10px; padding:10px; cursor:pointer; }
+  .v3 .pre.on { border-color:var(--gold); box-shadow:0 0 0 3px #d5b75b44; }
+  .v3 .pre h4 { margin:8px 0 2px; font-size:13.5px; } .v3 .pre p { margin:0; color:var(--muted); font-size:12px; }
+  .v3 .mini { height:78px; border-radius:6px; display:flex; gap:4px; padding:6px; background:#e6e6e2; }
+  .v3 .mini.n { background:#192022; }
+  .v3 .mini i { display:block; background:#fbfbf9; border:1.5px solid #d5b75b; border-radius:3px; flex:1; }
+  .v3 .mini.n i { background:#2e383a; }
+  .v3 .mini s { width:20px; background:#0001; border-radius:3px; }
+  .v3 .mini.n s { background:#fff2; }
+  .v3 .acc { border:1px solid var(--wp-line); border-radius:6px; background:#fff; margin-bottom:8px; }
+  .v3 .acc summary { padding:11px 14px; cursor:pointer; font-weight:600; list-style:none; display:flex; align-items:center; gap:8px; }
+  .v3 .acc summary::before { content:"›"; color:var(--gold); font-size:18px; transition:.15s; }
+  .v3 .acc[open] summary::before { transform:rotate(90deg); }
+  .v3 .acc summary span { margin-left:auto; font-weight:400; color:var(--muted); font-size:12.5px; }
+  .v3 .acc .in { padding:4px 16px 12px; }
+  .v3 .gen { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:18px; align-items:start; }
+  .tag { display:inline-block; font-size:11px; background:#e6f3e9; color:#1a6a35; border-radius:10px; padding:1px 8px; margin-left:6px; font-weight:600; }
+  .tag.o { background:#fcf3e0; color:#8a5a00; }
+  @media (max-width:980px){ .frame{grid-template-columns:1fr} .wpmenu{display:none} .v1 .cols,.v2 .two,.v3 .gen{grid-template-columns:1fr} .v1 .sticky{position:static} .row{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div class="pick">
+  <b>Global Quran for WordPress</b>
+  <button data-v="v1" class="on">A · One page + live preview</button>
+  <button data-v="v2">B · Branded tabs</button>
+  <button data-v="v3">C · Style presets + shortcode builder</button>
+  <span class="sp"></span>
+  <span style="font-size:12px;color:#aaa">Everything is clickable. Colour, theme and switches change the preview.</span>
+</div>
+<div class="note">
+  <b>What every direction shares:</b> it replaces the old <code>globalquran</code> plugin in place (same folder name, so WordPress offers it as an update and installs keep working; the old <code>{GlobalQuran}</code> tag keeps working too) ·
+  site-wide defaults here · per-post overrides through the shortcode <code>[globalquran]</code> and a <b>Gutenberg block</b> · the reader loads as a sandboxed iframe (your theme's CSS cannot break it) · every setting the embeddable supports is here.
+</div>
+
+<div class="frame">
+  <div class="wpmenu">
+    <div>Dashboard</div><div>Posts</div><div>Media</div><div>Pages</div><div>Comments</div><div>Appearance</div><div>Plugins</div><div>Users</div><div>Tools</div>
+    <div class="cur"><img src="icon.png" alt="">Global Quran</div>
+    <div style="padding-left:34px;color:#fff">Settings</div><div style="padding-left:34px">Shortcode builder</div><div style="padding-left:34px">Help</div>
+    <div>Settings</div>
+  </div>
+  <div class="main">
+
+<!-- ====================== A ====================== -->
+<section class="v1" id="v1">
+  <div class="head">
+    <img src="icon.png" alt="">
+    <div><h1>Global Quran</h1><small>Put the Quran on your site: read, translate and listen. Version 2.0 · free</small></div>
+    <span style="flex:1"></span><button class="btn">Save changes</button>
+  </div>
+  <div class="cols">
+    <div class="stack">
+      <div class="card"><h3>What to show</h3><div class="in">
+        <div class="row"><label class="t">Opens at</label><div><select class="f-surah"><option>1. Al-Fatihah</option><option selected>2. Al-Baqarah</option><option>36. Ya-Sin</option><option>55. Ar-Rahman</option><option>67. Al-Mulk</option></select> ayah <input type="number" value="1" style="width:64px"><small>Leave empty to open where each visitor stopped last time.</small></div></div>
+        <div class="row"><label class="t">Translations</label><div><div class="chips"><span class="chip">English · Sahih International<i>×</i></span><span class="chip">Urdu · Jalandhry<i>×</i></span><span class="chip" style="background:#fff;border-style:dashed;cursor:pointer">+ Add translation (100+ languages)</span></div><small>Shown in this order. Pick “None” for Arabic only.</small></div></div>
+        <div class="row"><label class="t">Arabic text</label><div class="seg f-font"><span class="on">Mushaf pages</span><span>Amiri</span><span>Me Quran</span></div><small>Mushaf pages looks like the printed Madinah mushaf.</small></div>
+        <div class="row"><label class="t">Surah list</label><div><span class="sw f-side"></span> Show the surah list on the left <small>Only appears when the reader is at least 1100px wide.</small></div></div>
+        <div class="row"><label class="t">Audio player</label><div><span class="sw on f-player"></span> Show the player</div></div>
+      </div></div>
+      <div class="card"><h3>Look</h3><div class="in">
+        <div class="row"><label class="t">Theme</label><div class="seg f-theme"><span class="on">Day</span><span>Night</span><span>Follow visitor’s device</span></div></div>
+        <div class="row"><label class="t">Accent colour</label><div class="swatches f-acc"><b style="background:#d5b75b" class="on" data-c="d5b75b"></b><b style="background:#2f8f6b" data-c="2f8f6b"></b><b style="background:#2f5d8a" data-c="2f5d8a"></b><b style="background:#a8453a" data-c="a8453a"></b><b style="background:#6b4c9a" data-c="6b4c9a"></b><input type="text" value="#d5b75b" style="width:92px"></div></div>
+        <div class="row"><label class="t">Height</label><div><input type="number" value="720" style="width:84px"> px <small>The reader scrolls inside this frame.</small></div></div>
+      </div></div>
+      <div class="card"><h3>Visitors &amp; the API</h3><div class="in">
+        <div class="row"><label class="t">Sign-in prompt</label><div><span class="sw on"></span> Offer to keep saved verses on every device<small>Off: saved verses stay on the visitor’s device only.</small></div></div>
+        <div class="row"><label class="t">API key</label><div><input type="text" placeholder="paste your key (optional)" style="width:280px"> <a href="#">Get a free key</a><small>One key per site shows you your own usage.</small></div></div>
+        <div class="row"><label class="t">Custom API address</label><div><input type="text" placeholder="https://api.globalquran.com" style="width:280px"><small>Advanced. Leave empty.</small></div></div>
+      </div></div>
+    </div>
+    <div class="sticky">
+      <div class="card"><h3>Live preview</h3><div class="in"><div class="pv"><div class="bar"><i></i> globalquran.com reader · <span class="pv-where">2:1</span></div><div class="body"><div class="side pv-side hide">1 Al-Fatihah<br>2 Al-Baqarah<br>3 Al-Imran<br>4 An-Nisa</div><div class="page"><div class="ar">الٓمٓ</div><div class="trl">Alif, Lam, Meem.</div><div class="cite">Sahih International · 2:1</div></div></div><div class="pl pv-pl"><span>▶</span><u></u><span>0:12</span></div><div class="cap">Preview. The real reader loads on your page.</div></div></div></div>
+      <div class="card"><h3>Add it to a page</h3><div class="in"><pre><em>[globalquran]</em></pre><small style="color:#646970;display:block;margin:8px 0 0">Or add the <b>Global Quran</b> block in the editor. Each block can override any setting above, for example <code>[globalquran surah="36" theme="night"]</code>.</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== B ====================== -->
+<section class="v2 hide" id="v2">
+  <div class="hero"><img src="icon.png" alt=""><div><h1>Global Quran</h1><p>Read, translate and listen to the Quran on your own site.</p></div><div class="ar">القرآن</div></div>
+  <div class="tabs"><span class="on" data-t="t1">Reader</span><span data-t="t2">Appearance</span><span data-t="t3">Visitors</span><span data-t="t4">Advanced</span><span data-t="t5">How to use</span></div>
+  <div class="two">
+    <div>
+      <div class="tab on" id="t1"><div class="card"><div class="in">
+        <div class="row"><label class="t">Opens at</label><div><select><option>2. Al-Baqarah</option></select> ayah <input type="number" value="1" style="width:64px"></div></div>
+        <div class="row"><label class="t">Translations</label><div><div class="chips"><span class="chip">English · Sahih International<i>×</i></span><span class="chip" style="background:#fff;border-style:dashed">+ Add</span></div></div></div>
+        <div class="row"><label class="t">Arabic text</label><div class="seg"><span class="on">Mushaf pages</span><span>Amiri</span><span>Me Quran</span></div></div>
+        <div class="row"><label class="t">Surah list</label><div><span class="sw"></span></div></div>
+        <div class="row"><label class="t">Audio player</label><div><span class="sw on f-player2"></span></div></div>
+      </div></div></div>
+      <div class="tab" id="t2"><div class="card"><div class="in">
+        <div class="row"><label class="t">Theme</label><div class="seg f-theme2"><span class="on">Day</span><span>Night</span><span>Auto</span></div></div>
+        <div class="row"><label class="t">Accent colour</label><div class="swatches f-acc2"><b style="background:#d5b75b" class="on" data-c="d5b75b"></b><b style="background:#2f8f6b" data-c="2f8f6b"></b><b style="background:#2f5d8a" data-c="2f5d8a"></b><b style="background:#a8453a" data-c="a8453a"></b><b style="background:#6b4c9a" data-c="6b4c9a"></b></div></div>
+        <div class="row"><label class="t">Height</label><div><input type="number" value="720" style="width:84px"> px</div></div>
+      </div></div></div>
+      <div class="tab" id="t3"><div class="card"><div class="in">
+        <div class="row"><label class="t">Sign-in prompt</label><div><span class="sw on"></span><small>Lets visitors keep saved verses on every device.</small></div></div>
+        <div class="row"><label class="t">Who sees it</label><div><select><option>Everyone</option><option>Only logged-in WordPress users</option></select></div></div>
+      </div></div></div>
+      <div class="tab" id="t4"><div class="card"><div class="in">
+        <div class="row"><label class="t">API key</label><div><input type="text" placeholder="optional" style="width:260px"></div></div>
+        <div class="row"><label class="t">API address</label><div><input type="text" placeholder="https://api.globalquran.com" style="width:260px"></div></div>
+        <div class="row"><label class="t">Reader address</label><div><input type="text" placeholder="https://globalquran.com" style="width:260px"><small>Self-host the reader? Point here.</small></div></div>
+        <div class="row"><label class="t">Reset</label><div><button class="btn ghost">Restore defaults</button></div></div>
+      </div></div></div>
+      <div class="tab" id="t5"><div class="card"><div class="in">
+        <p style="margin-top:0"><b>Shortcode:</b> <code>[globalquran]</code> (the old <code>{GlobalQuran}</code> still works)</p>
+        <pre>[globalquran <em>surah</em>="36" <em>ayah</em>="1" <em>translation</em>="en.sahih,ur.jalandhry" <em>theme</em>="night" <em>accent</em>="d5b75b" <em>height</em>="600"]</pre>
+        <p><b>Block:</b> search “Global Quran” when you add a block. Pick a verse, press Update.</p>
+        <p style="margin-bottom:0"><b>Widget:</b> one-line “verse of the day” for your sidebar.</p>
+      </div></div></div>
+      <p style="margin-top:14px"><button class="btn">Save changes</button></p>
+    </div>
+    <div class="card" style="position:sticky;top:12px"><h3>Preview</h3><div class="in"><div class="pv pv2"><div class="bar"><i></i> reader · 2:1</div><div class="body"><div class="page"><div class="ar">الٓمٓ</div><div class="trl">Alif, Lam, Meem.</div><div class="cite">Sahih International · 2:1</div></div></div><div class="pl pv-pl2"><span>▶</span><u></u><span>0:12</span></div></div></div></div>
+  </div>
+</section>
+
+<!-- ====================== C ====================== -->
+<section class="v3 hide" id="v3">
+  <div class="top"><img src="icon.png" alt=""><h1>Global Quran</h1><span class="sp"></span><button class="btn ghost">Help</button><button class="btn">Save defaults</button></div>
+  <p style="margin:0 0 8px;color:var(--muted)">Start from a ready look, then fine-tune. These become your site-wide defaults.</p>
+  <div class="gridp">
+    <div class="pre on"><div class="mini"><s></s><i></i></div><h4>Full reader <span class="tag">Recommended</span></h4><p>Surah list, translation, player. For a Quran page.</p></div>
+    <div class="pre"><div class="mini n"><i></i></div><h4>Quiet night reading</h4><p>Night theme, no surah list, one translation.</p></div>
+    <div class="pre"><div class="mini"><i></i></div><h4>Verse card</h4><p>Short, one surah or ayah range, for posts and sidebars.</p></div>
+  </div>
+  <div class="gen">
+    <div>
+      <details class="acc" open><summary>Content <span>Al-Baqarah · 2 translations · Mushaf pages</span></summary><div class="in">
+        <div class="row"><label class="t">Opens at</label><div><select><option>2. Al-Baqarah</option></select> ayah <input type="number" value="1" style="width:64px"></div></div>
+        <div class="row"><label class="t">Translations</label><div><div class="chips"><span class="chip">English · Sahih International<i>×</i></span><span class="chip">Urdu · Jalandhry<i>×</i></span><span class="chip" style="background:#fff;border-style:dashed">+ Add</span></div></div></div>
+        <div class="row"><label class="t">Arabic text</label><div class="seg"><span class="on">Mushaf pages</span><span>Amiri</span><span>Me Quran</span></div></div>
+      </div></details>
+      <details class="acc"><summary>Look <span>Day · gold · 720px</span></summary><div class="in">
+        <div class="row"><label class="t">Theme</label><div class="seg f-theme3"><span class="on">Day</span><span>Night</span><span>Auto</span></div></div>
+        <div class="row"><label class="t">Accent</label><div class="swatches f-acc3"><b style="background:#d5b75b" class="on" data-c="d5b75b"></b><b style="background:#2f8f6b" data-c="2f8f6b"></b><b style="background:#2f5d8a" data-c="2f5d8a"></b><b style="background:#a8453a" data-c="a8453a"></b></div></div>
+        <div class="row"><label class="t">Height</label><div><input type="number" value="720" style="width:84px"> px</div></div>
+      </div></details>
+      <details class="acc"><summary>Controls <span>Player on · Surah list off · Sign-in on</span></summary><div class="in">
+        <div class="row"><label class="t">Surah list</label><div><span class="sw"></span></div></div>
+        <div class="row"><label class="t">Audio player</label><div><span class="sw on"></span></div></div>
+        <div class="row"><label class="t">Sign-in prompt</label><div><span class="sw on"></span></div></div>
+      </div></details>
+      <details class="acc"><summary>API <span>No key</span></summary><div class="in">
+        <div class="row"><label class="t">API key</label><div><input type="text" placeholder="optional" style="width:240px"></div></div>
+        <div class="row"><label class="t">API address</label><div><input type="text" placeholder="https://api.globalquran.com" style="width:240px"></div></div>
+      </div></details>
+    </div>
+    <div style="display:grid;gap:14px;position:sticky;top:12px">
+      <div class="card"><h3>Shortcode builder <span class="tag o">live</span></h3><div class="in">
+        <pre>[globalquran <em>surah</em>="2" <em>translation</em>="en.sahih,ur.jalandhry" <em>theme</em>="day"]</pre>
+        <p style="margin:10px 0 0"><button class="btn ghost">Copy shortcode</button> <button class="btn ghost">Create a Quran page</button></p>
+        <small style="color:#646970;display:block;margin-top:8px">“Create a Quran page” makes a ready page with the reader on it and adds it to your menu.</small>
+      </div></div>
+      <div class="card"><h3>Preview</h3><div class="in"><div class="pv pv3"><div class="bar"><i></i> reader · 2:1</div><div class="body"><div class="page"><div class="ar">الٓمٓ</div><div class="trl">Alif, Lam, Meem.</div><div class="cite">Sahih International · 2:1</div></div></div><div class="pl pv-pl3"><span>▶</span><u></u><span>0:12</span></div></div></div></div>
+    </div>
+  </div>
+</section>
+
+  </div>
+</div>
+
+<script>
+  // picker
+  document.querySelectorAll('.pick button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.pick button').forEach(x => x.classList.toggle('on', x === b));
+    ['v1','v2','v3'].forEach(id => document.getElementById(id).classList.toggle('hide', id !== b.dataset.v));
+  });
+  // tabs in B
+  document.querySelectorAll('.v2 .tabs span').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.v2 .tabs span').forEach(x => x.classList.toggle('on', x === t));
+    document.querySelectorAll('.v2 .tab').forEach(x => x.classList.toggle('on', x.id === t.dataset.t));
+  });
+  // generic: segmented, switches, swatches
+  document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => { const t = e.target.closest('span'); if (!t) return; [...s.children].forEach(c => c.classList.toggle('on', c === t)); sync(); }));
+  document.querySelectorAll('.sw').forEach(s => s.onclick = () => { s.classList.toggle('on'); sync(); });
+  document.querySelectorAll('.swatches').forEach(s => s.addEventListener('click', e => { const t = e.target.closest('b'); if (!t) return; [...s.querySelectorAll('b')].forEach(c => c.classList.toggle('on', c === t)); const i = s.querySelector('input'); if (i) i.value = '#' + t.dataset.c; sync(); }));
+  document.querySelectorAll('details.acc').forEach(d => d.addEventListener('toggle', () => {}));
+  document.querySelectorAll('.v3 .pre').forEach(p => p.onclick = () => { document.querySelectorAll('.v3 .pre').forEach(x => x.classList.toggle('on', x === p)); });
+  // preview sync (each direction drives its own preview)
+  function pvSet(pv, theme, acc, player, side) {
+    pv.classList.toggle('night', theme === 'Night');
+    pv.style.setProperty('--pv-acc', '#' + acc);
+    const pl = pv.querySelector('.pl'); if (pl) pl.classList.toggle('hide', !player);
+    const sd = pv.querySelector('.side'); if (sd) sd.classList.toggle('hide', !side);
+  }
+  function seg(sel) { const e = document.querySelector(sel + ' .on'); return e ? e.textContent.trim() : ''; }
+  function sync() {
+    // A
+    const a = document.querySelector('.f-acc b.on');
+    pvSet(document.querySelector('#v1 .pv'), seg('.f-theme'), a ? a.dataset.c : 'd5b75b', document.querySelector('.f-player').classList.contains('on'), document.querySelector('.f-side').classList.contains('on'));
+    // B
+    const b = document.querySelector('.f-acc2 b.on');
+    pvSet(document.querySelector('.pv2'), seg('.f-theme2'), b ? b.dataset.c : 'd5b75b', document.querySelector('.f-player2').classList.contains('on'), false);
+    // C
+    const c = document.querySelector('.f-acc3 b.on');
+    pvSet(document.querySelector('.pv3'), seg('.f-theme3'), c ? c.dataset.c : 'd5b75b', true, false);
+  }
+  sync();
+</script>
+</body>
+</html>

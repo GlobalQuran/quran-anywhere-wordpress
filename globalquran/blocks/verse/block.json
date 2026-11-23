@@ -1,0 +1,67 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "globalquran/verse",
+	"title": "Global Quran Verse",
+	"category": "text",
+	"icon": "format-quote",
+	"description": "One ayah, a range of ayahs or a short surah as a card that matches your site.",
+	"keywords": [
+		"quran",
+		"ayah",
+		"verse",
+		"koran",
+		"islam",
+		"global quran"
+	],
+	"textdomain": "globalquran",
+	"attributes": {
+		"surah": {
+			"type": "number",
+			"default": 112
+		},
+		"from": {
+			"type": "number",
+			"default": 1
+		},
+		"to": {
+			"type": "number",
+			"default": 4
+		},
+		"translation": {
+			"type": "string"
+		},
+		"look": {
+			"type": "string"
+		},
+		"font": {
+			"type": "string"
+		},
+		"tajweed": {
+			"type": "string"
+		},
+		"size": {
+			"type": "string"
+		},
+		"align": {
+			"type": "string"
+		},
+		"listen": {
+			"type": "string"
+		},
+		"link": {
+			"type": "string"
+		},
+		"reference": {
+			"type": "string"
+		},
+		"arabic": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "gq-blocks",
+	"style": "gq-card"
+}

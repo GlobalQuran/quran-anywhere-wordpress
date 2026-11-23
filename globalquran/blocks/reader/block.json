@@ -1,0 +1,51 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "globalquran/reader",
+	"title": "Global Quran Reader",
+	"category": "embed",
+	"icon": "book-alt",
+	"description": "The whole Quran: read, translate and listen. Uses your Global Quran settings unless you change them here.",
+	"keywords": [
+		"quran",
+		"koran",
+		"islam",
+		"reader",
+		"global quran"
+	],
+	"textdomain": "globalquran",
+	"attributes": {
+		"surah": {
+			"type": "number"
+		},
+		"ayah": {
+			"type": "number"
+		},
+		"translation": {
+			"type": "string"
+		},
+		"theme": {
+			"type": "string"
+		},
+		"accent": {
+			"type": "string"
+		},
+		"font": {
+			"type": "string"
+		},
+		"sidebar": {
+			"type": "string"
+		},
+		"player": {
+			"type": "string"
+		},
+		"height": {
+			"type": "number"
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "gq-blocks",
+	"style": "gq-card"
+}

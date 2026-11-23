@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Quran for WordPress: branded tabs, round 2</title>
+<style>
+  :root { --gold:#a58a3a; --gold-d:#866e1f; --accent:#d5b75b; --ink:#131313; --wp-bg:#f0f0f1; --wp-line:#c3c4c7; --muted:#646970; --line:#e2dfd2; --ui:-apple-system,"Segoe UI",Roboto,sans-serif; --serif:"Iowan Old Style",Palatino,Georgia,serif; --ar:"Amiri","Geeza Pro","Traditional Arabic",serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 var(--ui); color:#1d2327; background:#2b2b2b; }
+  .hide { display:none !important; }
+  .pick { position:sticky; top:0; z-index:50; background:#111; color:#eee; display:flex; gap:8px; align-items:center; padding:10px 16px; flex-wrap:wrap; border-bottom:2px solid var(--gold); }
+  .pick b { color:var(--accent); margin-right:6px; }
+  .pick button { background:#222; color:#ddd; border:1px solid #444; border-radius:20px; padding:6px 14px; cursor:pointer; font:inherit; }
+  .pick button.on { background:var(--gold); color:#fff; border-color:var(--gold); }
+  .pick .sp { flex:1; }
+  .pick .grp { display:flex; gap:6px; align-items:center; padding-left:12px; border-left:1px solid #444; }
+  .note { max-width:1240px; margin:14px auto 0; color:#cfcfcf; padding:0 16px; font-size:13px; }
+  .note b { color:var(--accent); }
+  .frame { max-width:1240px; margin:14px auto 40px; background:var(--wp-bg); border-radius:8px; overflow:hidden; box-shadow:0 10px 40px #0008; display:grid; grid-template-columns:160px 1fr; min-height:740px; }
+  .wpmenu { background:#1d2327; color:#c3c4c7; padding:8px 0; font-size:13px; }
+  .wpmenu div { padding:7px 14px; }
+  .wpmenu .cur { background:var(--gold); color:#fff; }
+  .wpmenu img { width:16px; height:16px; border-radius:3px; vertical-align:-3px; margin-right:6px; }
+  .wpmenu .sub { padding-left:34px; color:#fff; }
+  .main { padding:18px 22px 30px; min-width:0; }
+  .card { background:#fff; border:1px solid var(--wp-line); border-radius:6px; }
+  .card h3 { margin:0; padding:12px 16px; font-size:14px; border-bottom:1px solid #e0e0e0; display:flex; align-items:center; gap:8px; }
+  .card .in { padding:14px 16px; }
+  .row { display:grid; grid-template-columns:170px 1fr; gap:6px 16px; padding:10px 0; border-bottom:1px solid #f0f0f1; align-items:start; }
+  .row:last-child { border-bottom:0; }
+  .row label.t { font-weight:600; padding-top:5px; }
+  small { display:block; color:var(--muted); margin-top:3px; font-size:12px; }
+  input[type=text], select, input[type=number], textarea { border:1px solid #8c8f94; border-radius:4px; padding:5px 8px; font:inherit; min-width:0; background:#fff; }
+  .seg { display:inline-flex; border:1px solid #8c8f94; border-radius:4px; overflow:hidden; flex-wrap:wrap; }
+  .seg span { padding:5px 12px; cursor:pointer; background:#fff; border-right:1px solid #dcdcde; }
+  .seg span:last-child { border-right:0; }
+  .seg span.on { background:var(--gold-d); color:#fff; }
+  .sw { display:inline-block; width:34px; height:18px; border-radius:10px; background:#a7aaad; position:relative; cursor:pointer; vertical-align:-4px; }
+  .sw::after { content:""; position:absolute; left:2px; top:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:.15s; }
+  .sw.on { background:var(--gold-d); } .sw.on::after { left:18px; }
+  .btn { display:inline-block; background:var(--gold-d); color:#fff; border:0; border-radius:4px; padding:7px 16px; font:inherit; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--gold-d); border:1px solid var(--gold-d); }
+  .btn.big { padding:10px 22px; font-size:15px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { background:#f6f3e6; border:1px solid #e0d7b3; border-radius:14px; padding:2px 10px; font-size:12.5px; }
+  .chip i { font-style:normal; opacity:.55; margin-left:6px; cursor:pointer; }
+  .swatches { display:flex; gap:7px; align-items:center; }
+  .swatches b { width:24px; height:24px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #bbb; cursor:pointer; display:inline-block; }
+  .swatches b.on { box-shadow:0 0 0 2px var(--ink); }
+  code, pre { font:12.5px/1.5 ui-monospace,Menlo,monospace; }
+  pre { background:#1d2327; color:#e8e6dc; padding:12px 14px; border-radius:6px; margin:0; white-space:pre-wrap; word-break:break-all; }
+  pre em { color:var(--accent); font-style:normal; }
+  .tag { display:inline-block; font-size:11px; background:#e6f3e9; color:#1a6a35; border-radius:10px; padding:1px 8px; font-weight:600; }
+  .tag.o { background:#fcf3e0; color:#8a5a00; } .tag.r { background:#fbe7e7; color:#a1272b; }
+  /* hero + tabs */
+  .hero { background:linear-gradient(135deg,#0e0e0e,#26231a); border-radius:8px; padding:20px 24px; display:flex; align-items:center; gap:16px; color:#efe9d6; position:relative; overflow:hidden; }
+  .hero img { width:62px; height:62px; border-radius:14px; box-shadow:0 0 0 2px #d5b75b66; }
+  .hero h1 { margin:0; font:600 24px var(--ui); color:#f1e4b3; }
+  .hero p { margin:2px 0 0; color:#b8b29a; }
+  .hero .ar { position:absolute; right:22px; top:6px; font:44px/1.3 var(--ar); color:#d5b75b; }
+  .hero .st { margin-left:auto; margin-right:120px; font-size:12.5px; text-align:right; }
+  .hero .st i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#4caf72; margin-right:6px; }
+  .hero.nokey .st i { background:#e0a43a; }
+  .tabs { display:flex; gap:2px; border-bottom:1px solid var(--wp-line); margin:14px 0 14px; flex-wrap:wrap; }
+  .tabs span { padding:9px 16px; cursor:pointer; border:1px solid transparent; border-bottom:0; border-radius:6px 6px 0 0; color:#50575e; }
+  .tabs span.on { background:#fff; border-color:var(--wp-line); color:#1d2327; font-weight:600; margin-bottom:-1px; box-shadow:inset 0 3px 0 var(--gold); }
+  .tabs span.lock { color:#a7aaad; cursor:not-allowed; }
+  .tabs span.lock::after { content:" 🔒"; font-size:11px; }
+  .tab { display:none; } .tab.on { display:block; }
+  .two { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:18px; align-items:start; }
+  .sticky { position:sticky; top:12px; display:grid; gap:14px; }
+  /* gate */
+  .gate { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:18px; align-items:start; }
+  .gate .big { padding:26px 28px; }
+  .gate h2 { margin:0 0 4px; font-size:21px; }
+  .step { display:flex; gap:12px; margin:14px 0; }
+  .step .n { flex:none; width:26px; height:26px; border-radius:50%; background:var(--gold-d); color:#fff; text-align:center; line-height:26px; font-weight:600; }
+  .step.done .n { background:#2e8b57; }
+  .keyrow { display:flex; gap:8px; margin:6px 0; }
+  .keyrow input { flex:1; font:14px ui-monospace,Menlo,monospace; padding:9px 10px; }
+  .msg { padding:8px 12px; border-radius:5px; font-size:13px; margin-top:8px; }
+  .msg.err { background:#fbe7e7; color:#8a1f23; } .msg.ok { background:#e6f3e9; color:#17592e; } .msg.chk { background:#f0f0f1; color:#50575e; }
+  .lockrow { display:grid; grid-template-columns:22px 1fr; gap:8px; align-items:start; color:#50575e; padding:5px 0; font-size:13px; }
+  /* reader preview */
+  .pv { border-radius:10px; overflow:hidden; border:1px solid var(--line); background:#e6e6e2; transition:.2s; }
+  .pv.night { background:#192022; border-color:#465052; }
+  .pv .bar { display:flex; gap:8px; align-items:center; padding:8px 12px; font-size:12px; color:#555; }
+  .pv.night .bar { color:#9aa5a6; }
+  .pv .bar i { width:7px; height:7px; border-radius:50%; background:var(--pv-acc,#d5b75b); display:inline-block; }
+  .pv .body { display:flex; min-height:190px; }
+  .pv .side { width:84px; padding:10px; border-right:1px solid var(--line); font-size:11px; color:#777; line-height:1.9; }
+  .pv.night .side { border-color:#465052; color:#8b9697; }
+  .pv .page { flex:1; margin:10px; background:#fbfbf9; border:2px solid var(--pv-acc,#d5b75b); border-radius:6px; padding:14px 16px; text-align:center; }
+  .pv.night .page { background:#2e383a; color:#efe9d6; }
+  .pv .ar { font:26px/1.6 var(--ar); direction:rtl; margin:2px 0 6px; }
+  .pv .trl { font:italic 13px/1.5 var(--serif); color:#4c4c4c; }
+  .pv.night .trl { color:#b9c1bf; }
+  .pv .cite { font:11px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--pv-acc,#a58a3a); margin-top:6px; }
+  .pv .pl { margin:0 10px 10px; border-radius:12px; background:#ffffffaa; padding:7px 12px; display:flex; gap:10px; align-items:center; font-size:12px; color:#555; }
+  .pv.night .pl { background:#ffffff14; color:#aab3b4; }
+  .pv .pl u { flex:1; height:3px; border-radius:2px; background:linear-gradient(90deg,var(--pv-acc,#d5b75b) 35%,#0002 35%); }
+  /* verse card (what visitors get; real HTML in the plugin, not an iframe) */
+  .vc { --vc-bg:#fbfbf9; --vc-ink:#131313; --vc-sub:#4c4c4c; --vc-line:#d5b75b; --vc-acc:#a58a3a; background:var(--vc-bg); color:var(--vc-ink); border:1px solid var(--vc-line); border-radius:12px; padding:20px 22px; max-width:520px; text-align:center; transition:.2s; }
+  .vc.dark { --vc-bg:#1f2829; --vc-ink:#efe9d6; --vc-sub:#b9c1bf; --vc-line:#465052; --vc-acc:#d5b75b; }
+  .vc.parch { --vc-bg:#f6efd9; --vc-line:#c9ad5c; border-width:2px; box-shadow:inset 0 0 0 4px #f6efd9, inset 0 0 0 5px #c9ad5c88; }
+  .vc.match { --vc-bg:transparent; --vc-ink:inherit; --vc-sub:inherit; --vc-line:currentColor; border-color:color-mix(in srgb,currentColor 25%,transparent); font-family:inherit; }
+  .vc.match .vtr { opacity:.8; }
+  .vc.start { text-align:start; }
+  .vc .var { font:30px/1.9 var(--ar); direction:rtl; }
+  .vc.sz-s .var { font-size:22px; } .vc.sz-l .var { font-size:38px; }
+  .vc .vtr { font:italic 15px/1.65 var(--serif); color:var(--vc-sub); margin-top:6px; }
+  .vc.match .vtr { font-family:inherit; font-style:italic; }
+  .vc .vn { font:600 11px var(--ui); color:var(--vc-acc); letter-spacing:.07em; text-transform:uppercase; margin-top:10px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+  .vc.start .vn { justify-content:flex-start; }
+  .vc .vn a { color:var(--vc-acc); text-decoration:none; border:1px solid var(--vc-acc); border-radius:14px; padding:2px 10px; }
+  .vc .vn .rf { border:0; padding:0; text-decoration:underline; }
+  .vc .vn .play { background:var(--vc-acc); color:#fff; border-radius:50%; width:24px; height:24px; padding:0; text-align:center; line-height:22px; }
+  .vc .vrule { height:1px; background:linear-gradient(90deg,transparent,var(--vc-line),transparent); margin:8px 0; }
+  .sample { border-radius:8px; padding:14px; display:flex; justify-content:center; transition:.2s; }
+  .sample.l { background:#fff; color:#2b2a27; font-family:Georgia,serif; } .sample.d { background:#14262b; color:#d8e6e3; font-family:"Trebuchet MS",sans-serif; } .sample.t { background:#f7f3ea; color:#3b2f1f; font-family:Georgia,serif; }
+  .sample .vc { width:100%; }
+  .bgs { display:inline-flex; gap:6px; margin-bottom:8px; font-size:12px; align-items:center; color:var(--muted); }
+  .bgs b { width:20px; height:20px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #aaa; cursor:pointer; display:inline-block; } .bgs b.on { box-shadow:0 0 0 2px #111; }
+  /* editor + site mockups */
+  .editor { display:grid; grid-template-columns:minmax(0,1fr) 280px; background:#fff; border:1px solid var(--wp-line); border-radius:6px; overflow:hidden; min-height:520px; }
+  .ed-main { padding:28px 36px; background:#fff; }
+  .ed-main h2 { font:700 28px var(--serif); margin:0 0 12px; }
+  .ed-main p { font:16px/1.7 var(--serif); margin:0 0 14px; color:#333; }
+  .blk { outline:2px solid var(--gold); outline-offset:6px; border-radius:6px; margin:14px 0; position:relative; }
+  .blk .tb { position:absolute; top:-34px; left:0; background:#1e1e1e; color:#fff; border-radius:4px; font-size:12px; padding:4px 10px; display:flex; gap:10px; align-items:center; }
+  .blk .tb img { width:14px; height:14px; border-radius:3px; }
+  .insp { background:#fff; border-left:1px solid #ddd; font-size:13px; }
+  .insp .ih { padding:12px 14px; border-bottom:1px solid #ddd; font-weight:600; display:flex; gap:8px; align-items:center; }
+  .insp .ih img { width:20px; height:20px; border-radius:4px; }
+  .insp .ib { padding:12px 14px; border-bottom:1px solid #eee; display:grid; gap:10px; }
+  .insp label { display:grid; gap:3px; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:#555; font-weight:600; }
+  .insp .seg span { padding:4px 9px; font-size:12.5px; }
+  .site { border-radius:8px; overflow:hidden; background:#f7f3ea; font:16px/1.7 Georgia,serif; color:#2b2a27; border:1px solid #ccc; }
+  .site .th { background:#fff; border-bottom:3px solid #2f5d8a; padding:14px 22px; font:700 22px "Trebuchet MS",sans-serif; color:#2f5d8a; }
+  .site .gr { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:30px; padding:22px; }
+  .site h2 { font:700 28px "Trebuchet MS",sans-serif; margin:0 0 8px; }
+  .site .w { background:#fff; border:1px solid #e4dfd0; border-radius:6px; padding:14px 16px; margin-bottom:18px; font:14px/1.5 "Trebuchet MS",sans-serif; }
+  .site .w h4 { margin:0 0 10px; font:700 13px "Trebuchet MS",sans-serif; text-transform:uppercase; letter-spacing:.06em; color:#2f5d8a; }
+  .frm { border:1px dashed #b9b19a; border-radius:8px; padding:10px; text-align:center; font:13px var(--ui); color:#777; background:repeating-linear-gradient(45deg,#faf7ee,#faf7ee 8px,#f3eedd 8px,#f3eedd 16px); min-height:120px; display:flex; align-items:center; justify-content:center; }
+  @media (max-width:980px){ .frame{grid-template-columns:1fr} .wpmenu{display:none} .two,.gate,.editor,.site .gr{grid-template-columns:1fr} .sticky{position:static} .row{grid-template-columns:1fr} .hero .st{display:none} }
+</style>
+</head>
+<body>
+
+<div class="pick">
+  <b>Round 2 · Branded tabs</b>
+  <button data-s="admin" class="on">Plugin settings</button>
+  <button data-s="editor">In the editor</button>
+  <button data-s="site">On the site</button>
+  <span class="grp">Demo state:
+    <button data-k="0" class="on">No API key yet</button>
+    <button data-k="1">Key added</button>
+  </span>
+  <span class="sp"></span>
+</div>
+<div class="note">
+  <b>Changed since round 1:</b> (1) the plugin does nothing until an <b>API key</b> is added: a first-run screen unlocks every other tab, (2) a new <b>Verse card</b> tab (and block, shortcode and sidebar widget) for one surah or an ayah range, (3) the card is <b>real HTML in your theme</b> (not an iframe), with Light, Dark, Parchment or “Match my theme” looks. Click through the demo states above.
+</div>
+
+<div class="frame">
+  <div class="wpmenu">
+    <div>Dashboard</div><div>Posts</div><div>Media</div><div>Pages</div><div>Comments</div><div>Appearance</div><div>Plugins</div><div>Users</div><div>Tools</div>
+    <div class="cur"><img src="icon.png" alt="">Global Quran</div>
+    <div class="sub">Settings</div><div style="padding-left:34px">Help</div>
+    <div>Settings</div>
+  </div>
+  <div class="main">
+
+  <!-- ================= ADMIN ================= -->
+  <section id="s-admin">
+    <div class="hero nokey" id="hero"><img src="icon.png" alt=""><div><h1>Global Quran</h1><p>Read, translate and listen to the Quran on your own site.</p></div><div class="st" id="hst"><i></i><span>API key needed</span></div><div class="ar">القرآن</div></div>
+    <div class="tabs" id="tabs">
+      <span data-t="t0" class="on">Start</span>
+      <span data-t="t1" class="lk">Reader</span>
+      <span data-t="t2" class="lk">Verse card</span>
+      <span data-t="t3" class="lk">Appearance</span>
+      <span data-t="t4" class="lk">Visitors</span>
+      <span data-t="t5" class="lk">Advanced</span>
+      <span data-t="t6" class="lk">How to use</span>
+    </div>
+
+    <!-- Start / gate -->
+    <div class="tab on" id="t0">
+      <div class="gate">
+        <div class="card big" id="gateCard">
+          <h2>Welcome. One step before you start.</h2>
+          <div style="color:var(--muted)">Global Quran needs a free API key. It is how the Quran text, translations and audio reach your site, and it shows you your own usage.</div>
+          <div class="step" id="st1"><span class="n">1</span><div><b>Get your free key</b><br><a href="#">Open docs.globalquran.com</a> · sign in · create a key · restrict it to <code id="dom">yourdomain.com</code> so nobody else can use it.</div></div>
+          <div class="step" id="st2"><span class="n">2</span><div style="flex:1"><b>Paste it here</b>
+            <div class="keyrow"><input type="text" id="keyin" placeholder="gq_…"><button class="btn" id="verify">Verify &amp; continue</button></div>
+            <div id="keymsg"></div>
+            <small>For this demo any key starting with <code>gq_</code> is accepted; anything else shows the error state.</small></div></div>
+          <div class="step" id="st3"><span class="n">3</span><div><b>Start</b><br>Every other tab unlocks, with a ready “Full reader” and a “Verse card”.</div></div>
+        </div>
+        <div style="display:grid;gap:14px">
+          <div class="card"><h3>Until a key is added</h3><div class="in">
+            <div class="lockrow"><span>🔒</span><span>All settings tabs are locked</span></div>
+            <div class="lockrow"><span>👁</span><span>Pages with <code>[globalquran]</code> show a short note to site admins only; <b>visitors see nothing broken</b> (the block is simply empty)</span></div>
+            <div class="lockrow"><span>🔔</span><span>A reminder shows on the Plugins and Dashboard screens</span></div>
+          </div></div>
+          <div class="card"><h3>Updating from the old plugin</h3><div class="in" style="font-size:13px">Your existing <code>{GlobalQuran}</code> tags keep working after you add a key. The old CSS settings are retired, nothing else to do.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reader -->
+    <div class="tab" id="t1"><div class="two"><div class="card"><div class="in">
+      <div class="row"><label class="t">Opens at</label><div><select><option>2. Al-Baqarah</option></select> ayah <input type="number" value="1" style="width:64px"><small>Empty: where each visitor stopped last time.</small></div></div>
+      <div class="row"><label class="t">Translations</label><div><div class="chips"><span class="chip">English · Sahih International<i>×</i></span><span class="chip" style="background:#fff;border-style:dashed">+ Add (100+)</span></div></div></div>
+      <div class="row"><label class="t">Arabic text</label><div class="seg"><span class="on">Mushaf pages</span><span>Amiri</span><span>Me Quran</span></div></div>
+      <div class="row"><label class="t">Surah list</label><div><span class="sw"></span> <small style="display:inline;margin-left:6px">Needs 1100px width</small></div></div>
+      <div class="row"><label class="t">Audio player</label><div><span class="sw on f-player"></span></div></div>
+      <div class="row"><label class="t">Height</label><div><input type="number" value="720" style="width:84px"> px</div></div>
+    </div></div>
+    <div class="sticky"><div class="card"><h3>Preview</h3><div class="in"><div class="pv pvr"><div class="bar"><i></i> reader · 2:1</div><div class="body"><div class="page"><div class="ar">الٓمٓ</div><div class="trl">Alif, Lam, Meem.</div><div class="cite">Sahih International · 2:1</div></div></div><div class="pl"><span>▶</span><u></u><span>0:12</span></div></div></div></div>
+    <div class="card"><h3>Add the reader</h3><div class="in"><pre><em>[globalquran]</em></pre><small>or the <b>Global Quran Reader</b> block</small></div></div></div></div></div>
+
+    <!-- Verse card -->
+    <div class="tab" id="t2"><div class="two">
+      <div class="card"><div class="in">
+        <div class="row"><label class="t">Verse</label><div>
+          <select id="vcS"><option value="1">1. Al-Fatihah</option><option value="112">112. Al-Ikhlas</option></select>
+          <span style="margin:0 4px">ayah</span><select id="vcA"></select> <span>to</span> <select id="vcB"></select>
+          <small>One ayah, a range, or the whole surah. (Demo has two surahs; the plugin lists all 114.)</small></div></div>
+        <div class="row"><label class="t">Translation</label><div><div class="chips"><span class="chip">English · Sahih International<i>×</i></span><span class="chip" style="background:#fff;border-style:dashed">+ Add</span></div><small>None = Arabic only.</small></div></div>
+        <div class="row"><label class="t">Style</label><div class="seg" id="vcStyle"><span class="on" data-v="">Light</span><span data-v="dark">Dark</span><span data-v="parch">Parchment</span><span data-v="match">Match my theme</span></div><small>“Match my theme” takes your theme’s font and text colour, so it blends in anywhere.</small></div>
+        <div class="row"><label class="t">Arabic size</label><div class="seg" id="vcSize"><span data-v="sz-s">Small</span><span class="on" data-v="">Medium</span><span data-v="sz-l">Large</span></div></div>
+        <div class="row"><label class="t">Alignment</label><div class="seg" id="vcAl"><span class="on" data-v="">Centre</span><span data-v="start">Start</span></div></div>
+        <div class="row"><label class="t">Accent colour</label><div class="swatches" id="vcAcc"><b style="background:#a58a3a" class="on" data-c="#a58a3a"></b><b style="background:#2f8f6b" data-c="#2f8f6b"></b><b style="background:#2f5d8a" data-c="#2f5d8a"></b><b style="background:#a8453a" data-c="#a8453a"></b></div></div>
+        <div class="row"><label class="t">Show</label><div style="display:grid;gap:6px">
+          <div><span class="sw on" data-o="ar"></span> Arabic</div>
+          <div><span class="sw on" data-o="tr"></span> Translation</div>
+          <div><span class="sw on" data-o="ref"></span> Reference (2:255)</div>
+          <div><span class="sw on" data-o="play"></span> Listen button <small style="display:inline">(plays the recitation)</small></div>
+          <div><span class="sw on" data-o="read"></span> “Read in full” link <small style="display:inline">(to your Quran page)</small></div></div></div>
+        <div class="row"><label class="t">Reciter</label><div><select><option>Mishary Alafasy</option><option>Abdul Basit</option></select></div></div>
+      </div></div>
+      <div class="sticky">
+        <div class="card"><h3>Preview <span class="tag o">live</span></h3><div class="in">
+          <div class="bgs">Your theme: <b data-b="l" class="on" style="background:#fff"></b><b data-b="d" style="background:#14262b"></b><b data-b="t" style="background:#f7f3ea"></b></div>
+          <div class="sample l" id="vcSample"><div id="vcMount"></div></div>
+        </div></div>
+        <div class="card"><h3>Use it anywhere</h3><div class="in">
+          <pre id="vcCode"></pre>
+          <p style="margin:10px 0 0"><button class="btn ghost">Copy shortcode</button></p>
+          <small>Also: the <b>Global Quran Verse</b> block in the editor, and the <b>Verse card</b> widget for sidebars and footers. Each can override the defaults here.</small>
+        </div></div>
+      </div>
+    </div></div>
+
+    <!-- Appearance -->
+    <div class="tab" id="t3"><div class="two"><div class="card"><div class="in">
+      <div class="row"><label class="t">Reader theme</label><div class="seg f-theme"><span class="on">Day</span><span>Night</span><span>Auto</span></div></div>
+      <div class="row"><label class="t">Reader accent</label><div class="swatches f-acc"><b style="background:#d5b75b" class="on" data-c="d5b75b"></b><b style="background:#2f8f6b" data-c="2f8f6b"></b><b style="background:#2f5d8a" data-c="2f5d8a"></b><b style="background:#a8453a" data-c="a8453a"></b><b style="background:#6b4c9a" data-c="6b4c9a"></b></div></div>
+      <div class="row"><label class="t">Default verse-card style</label><div class="seg"><span class="on">Light</span><span>Dark</span><span>Parchment</span><span>Match my theme</span></div><small>Used when a card does not say otherwise.</small></div>
+    </div></div>
+    <div class="card"><h3>Reader preview</h3><div class="in"><div class="pv pvr2"><div class="bar"><i></i> reader · 2:1</div><div class="body"><div class="page"><div class="ar">الٓمٓ</div><div class="trl">Alif, Lam, Meem.</div><div class="cite">Sahih International · 2:1</div></div></div></div></div></div></div></div>
+
+    <!-- Visitors -->
+    <div class="tab" id="t4"><div class="card"><div class="in">
+      <div class="row"><label class="t">Sign-in prompt</label><div><span class="sw on"></span><small>Reader only. Lets visitors keep saved verses on every device.</small></div></div>
+      <div class="row"><label class="t">Who sees the reader</label><div><select><option>Everyone</option><option>Only logged-in WordPress users</option></select></div></div>
+      <div class="row"><label class="t">Quran page</label><div><select><option>— none —</option><option>Quran (page)</option></select> <button class="btn ghost">Create a Quran page</button><small>The “Read in full” link on verse cards goes here.</small></div></div>
+    </div></div></div>
+
+    <!-- Advanced -->
+    <div class="tab" id="t5"><div class="card"><div class="in">
+      <div class="row"><label class="t">API key</label><div><div class="keyrow" style="margin:0"><input type="text" value="gq_••••••••••••a91f" style="max-width:300px"><button class="btn ghost">Verify</button><button class="btn ghost">Change</button></div><span class="tag" style="margin-top:6px">Verified · restricted to yourdomain.com</span><small>The key stays on your server for verse cards. The reader frame needs it in its address, so restrict it to your domain.</small></div></div>
+      <div class="row"><label class="t">API address</label><div><input type="text" placeholder="https://api.globalquran.com" style="width:260px"></div></div>
+      <div class="row"><label class="t">Reader address</label><div><input type="text" placeholder="https://globalquran.com" style="width:260px"><small>Self-host the reader? Point here.</small></div></div>
+      <div class="row"><label class="t">Verse cache</label><div>Verse text is cached for 30 days. <button class="btn ghost">Clear cache</button></div></div>
+      <div class="row"><label class="t">Reset</label><div><button class="btn ghost">Restore defaults</button></div></div>
+    </div></div></div>
+
+    <!-- How to use -->
+    <div class="tab" id="t6"><div class="card"><div class="in">
+      <p style="margin-top:0"><b>Reader (whole Quran):</b></p>
+      <pre>[globalquran <em>surah</em>="36" <em>translation</em>="en.sahih" <em>theme</em>="night" <em>height</em>="600"]</pre>
+      <p><b>Verse card (one ayah or a range):</b></p>
+      <pre>[globalquran_verse <em>surah</em>="2" <em>ayah</em>="255"]
+[globalquran_verse <em>surah</em>="112" <em>from</em>="1" <em>to</em>="4" <em>style</em>="dark" <em>listen</em>="no"]</pre>
+      <p><b>Blocks:</b> “Global Quran Reader” and “Global Quran Verse”. <b>Widget:</b> “Global Quran Verse card”. The old <code>{GlobalQuran}</code> tag still shows the reader.</p>
+    </div></div></div>
+
+    <p id="saveRow" class="hide" style="margin-top:14px"><button class="btn">Save changes</button></p>
+  </section>
+
+  <!-- ================= EDITOR ================= -->
+  <section id="s-editor" class="hide">
+    <div class="editor">
+      <div class="ed-main">
+        <h2>Three surahs I come back to</h2>
+        <p>When the day gets loud, I read Al-Ikhlas slowly. Four short verses, and the whole creed is in them.</p>
+        <div class="blk"><div class="tb"><img src="icon.png" alt=""> Global Quran Verse <span style="opacity:.6">· 112:1–4</span></div><div id="edMount"></div></div>
+        <p>Add the block anywhere in a post: it matches your theme, so it looks like part of the page.</p>
+        <p style="color:#aaa">Type / to choose a block</p>
+      </div>
+      <div class="insp">
+        <div class="ih"><img src="icon.png" alt="">Global Quran Verse</div>
+        <div class="ib">
+          <label>Surah<select><option>112. Al-Ikhlas</option></select></label>
+          <label>Ayah from / to<span style="display:flex;gap:6px"><input type="number" value="1" style="width:70px"><input type="number" value="4" style="width:70px"></span></label>
+          <label>Translation<select><option>English · Sahih International</option></select></label>
+        </div>
+        <div class="ib">
+          <label>Style<span class="seg" id="edStyle"><span class="on" data-v="">Light</span><span data-v="dark">Dark</span><span data-v="parch">Parch.</span><span data-v="match">Match</span></span></label>
+          <label>Arabic size<span class="seg"><span>S</span><span class="on">M</span><span>L</span></span></label>
+          <div><span class="sw on"></span> Listen button</div>
+          <div><span class="sw on"></span> Read in full link</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SITE ================= -->
+  <section id="s-site" class="hide">
+    <div class="site">
+      <div class="th">Quiet Mornings</div>
+      <div class="gr">
+        <div>
+          <h2>Reading the Quran on this blog</h2>
+          <p>The full reader sits on its own page, in a frame so your theme cannot break it:</p>
+          <div class="frm">[globalquran] · the full Global Quran reader (iframe) loads here</div>
+          <p style="margin-top:18px">And a verse card inside a post, in the blog’s own font and colours:</p>
+          <div id="siteMount" style="max-width:520px"></div>
+        </div>
+        <aside>
+          <div class="w"><h4>Verse of the day</h4><div id="sideMount"></div></div>
+          <div class="w"><h4>About</h4>Slow reading, slow tea.</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  </div>
+</div>
+
+<script>
+const T = {
+  1: { name: "Al-Fatihah", v: [
+    ["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "In the name of Allah, the Entirely Merciful, the Especially Merciful."],
+    ["ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", "[All] praise is [due] to Allah, Lord of the worlds -"],
+    ["ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "The Entirely Merciful, the Especially Merciful,"],
+    ["مَٰلِكِ يَوْمِ ٱلدِّينِ", "Sovereign of the Day of Recompense."],
+    ["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "It is You we worship and You we ask for help."],
+    ["ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", "Guide us to the straight path -"],
+    ["صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", "The path of those upon whom You have bestowed favor, not of those who have earned [Your] anger or of those who are astray."]] },
+  112: { name: "Al-Ikhlas", v: [
+    ["قُلْ هُوَ ٱللَّهُ أَحَدٌ", "Say, \"He is Allah, [who is] One,"],
+    ["ٱللَّهُ ٱلصَّمَدُ", "Allah, the Eternal Refuge."],
+    ["لَمْ يَلِدْ وَلَمْ يُولَدْ", "He neither begets nor is born,"],
+    ["وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", "Nor is there to Him any equivalent.\""]] }
+};
+const o = { s: 112, a: 1, b: 4, style: "", size: "", al: "", acc: "#a58a3a", ar: 1, tr: 1, ref: 1, play: 1, read: 1 };
+function card(op) {
+  const s = T[op.s], rows = s.v.slice(op.a - 1, op.b);
+  const ar = op.ar ? '<div class="var">' + rows.map((r, i) => r[0] + ' <span style="font:600 14px var(--ui);color:var(--vc-acc)">﴿' + (op.a + i) + '﴾</span>').join(' ') + '</div>' : '';
+  const tr = op.tr ? '<div class="vtr">' + rows.map(r => r[1]).join(' ') + '</div>' : '';
+  const range = op.a === op.b ? op.a : op.a + '–' + op.b;
+  const vn = '<div class="vn">' + (op.ref ? '<span>' + s.name + ' · ' + op.s + ':' + range + '</span>' : '') + (op.play ? '<a class="play" href="#">▶</a>' : '') + (op.read ? '<a class="rf" href="#">Read in full</a>' : '') + '</div>';
+  return '<div class="vc ' + [op.style, op.size, op.al].join(' ') + '" style="--vc-acc:' + op.acc + (op.style === '' || op.style === 'parch' ? ';--vc-line:' + op.acc : '') + '">' + ar + (op.ar && op.tr ? '<div class="vrule"></div>' : '') + tr + vn + '</div>';
+}
+function fillSel() {
+  const n = T[o.s].v.length, A = document.getElementById('vcA'), B = document.getElementById('vcB');
+  A.innerHTML = B.innerHTML = '';
+  for (let i = 1; i <= n; i++) { A.add(new Option(i, i)); B.add(new Option(i, i)); }
+  o.a = Math.min(o.a, n); o.b = Math.min(Math.max(o.b, o.a), n);
+  A.value = o.a; B.value = o.b;
+}
+function code() {
+  const s = o.s, one = o.a === o.b, full = o.a === 1 && o.b === T[s].v.length;
+  let c = '[globalquran_verse <em>surah</em>="' + s + '"' + (full ? '' : one ? ' <em>ayah</em>="' + o.a + '"' : ' <em>from</em>="' + o.a + '" <em>to</em>="' + o.b + '"');
+  if (o.style) c += ' <em>style</em>="' + o.style + '"';
+  if (!o.play) c += ' <em>listen</em>="no"'; if (!o.tr) c += ' <em>translation</em>="none"';
+  return c + ']';
+}
+function draw() {
+  document.getElementById('vcMount').innerHTML = card(o);
+  document.getElementById('vcCode').innerHTML = code();
+  document.getElementById('edMount').innerHTML = card({ ...o, s: 112, a: 1, b: 4 });
+  document.getElementById('siteMount').innerHTML = card({ ...o, s: 1, a: 1, b: 3, style: 'match' });
+  document.getElementById('sideMount').innerHTML = card({ ...o, s: 112, a: 1, b: 1, style: 'match', size: 'sz-s', read: 0 });
+  // editor + site mounts sit on white / blog paper, so give "match" something to inherit
+  document.getElementById('siteMount').style.color = '#2b2a27'; document.getElementById('sideMount').style.color = '#2b2a27';
+}
+document.getElementById('vcS').onchange = e => { o.s = +e.target.value; o.a = 1; o.b = T[o.s].v.length; fillSel(); draw(); };
+document.getElementById('vcA').onchange = e => { o.a = +e.target.value; if (o.b < o.a) o.b = o.a; fillSel(); draw(); };
+document.getElementById('vcB').onchange = e => { o.b = +e.target.value; if (o.a > o.b) o.a = o.b; fillSel(); draw(); };
+function seg(id, key, cb) { const e = document.getElementById(id); e.addEventListener('click', ev => { const t = ev.target.closest('span'); if (!t) return; [...e.children].forEach(c => c.classList.toggle('on', c === t)); o[key] = t.dataset.v; draw(); if (cb) cb(); }); }
+seg('vcStyle', 'style'); seg('vcSize', 'size'); seg('vcAl', 'al');
+document.getElementById('edStyle').addEventListener('click', ev => { const t = ev.target.closest('span'); if (!t) return; [...ev.currentTarget.children].forEach(c => c.classList.toggle('on', c === t)); document.getElementById('edMount').innerHTML = card({ ...o, s: 112, a: 1, b: 4, style: t.dataset.v }); });
+document.getElementById('vcAcc').addEventListener('click', e => { const t = e.target.closest('b'); if (!t) return; document.querySelectorAll('#vcAcc b').forEach(c => c.classList.toggle('on', c === t)); o.acc = t.dataset.c; draw(); });
+document.querySelectorAll('.sw[data-o]').forEach(s => s.onclick = () => { s.classList.toggle('on'); o[s.dataset.o] = s.classList.contains('on') ? 1 : 0; draw(); });
+document.querySelectorAll('.bgs b').forEach(b => b.onclick = () => { document.querySelectorAll('.bgs b').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('vcSample').className = 'sample ' + b.dataset.b; });
+document.querySelectorAll('.seg:not(#vcStyle):not(#vcSize):not(#vcAl):not(#edStyle)').forEach(s => s.addEventListener('click', e => { const t = e.target.closest('span'); if (!t) return; [...s.children].forEach(c => c.classList.toggle('on', c === t)); rsync(); }));
+document.querySelectorAll('.sw:not([data-o])').forEach(s => s.onclick = () => { s.classList.toggle('on'); rsync(); });
+document.querySelectorAll('.swatches.f-acc').forEach(s => s.addEventListener('click', e => { const t = e.target.closest('b'); if (!t) return; [...s.querySelectorAll('b')].forEach(c => c.classList.toggle('on', c === t)); rsync(); }));
+function rsync() {
+  const th = document.querySelector('.f-theme .on'), a = document.querySelector('.f-acc b.on'), night = th && th.textContent === 'Night';
+  document.querySelectorAll('.pvr, .pvr2').forEach(p => { p.classList.toggle('night', night); p.style.setProperty('--pv-acc', '#' + (a ? a.dataset.c : 'd5b75b')); });
+  const pl = document.querySelector('.f-player'); document.querySelector('.pvr .pl').classList.toggle('hide', !pl.classList.contains('on'));
+}
+// scenes + gate
+let hasKey = false, scene = 'admin';
+function show() {
+  ['admin', 'editor', 'site'].forEach(s => document.getElementById('s-' + s).classList.toggle('hide', s !== scene));
+  document.querySelectorAll('.pick button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === scene));
+  document.querySelectorAll('.pick button[data-k]').forEach(b => b.classList.toggle('on', (b.dataset.k === '1') === hasKey));
+  const hero = document.getElementById('hero'); hero.classList.toggle('nokey', !hasKey);
+  document.getElementById('hst').innerHTML = hasKey ? '<i></i><span>Connected · key verified</span>' : '<i></i><span>API key needed</span>';
+  document.querySelectorAll('#tabs span.lk').forEach(t => t.classList.toggle('lock', !hasKey));
+  document.getElementById('saveRow').classList.toggle('hide', !hasKey || document.querySelector('#tabs .on').dataset.t === 't0' || document.querySelector('#tabs .on').dataset.t === 't6');
+  const first = document.querySelector('#tabs span[data-t=t0]'); first.textContent = hasKey ? 'Start' : 'Start here';
+  if (!hasKey && scene === 'admin') openTab('t0');
+  else if (hasKey && document.querySelector('#tabs .on').dataset.t === 't0' && !window.__stayStart) openTab('t2');
+}
+function openTab(id) {
+  document.querySelectorAll('#tabs span').forEach(x => x.classList.toggle('on', x.dataset.t === id));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === id));
+  document.getElementById('saveRow').classList.toggle('hide', !hasKey || id === 't0' || id === 't6');
+}
+document.querySelectorAll('#tabs span').forEach(t => t.onclick = () => { if (!hasKey && t.dataset.t !== 't0') return; openTab(t.dataset.t); });
+document.querySelectorAll('.pick button[data-s]').forEach(b => b.onclick = () => { scene = b.dataset.s; show(); });
+document.querySelectorAll('.pick button[data-k]').forEach(b => b.onclick = () => { hasKey = b.dataset.k === '1'; resetGate(); show(); });
+function resetGate() { document.getElementById('keymsg').innerHTML = ''; document.getElementById('keyin').value = ''; ['st1', 'st2', 'st3'].forEach(i => document.getElementById(i).classList.remove('done')); }
+document.getElementById('verify').onclick = () => {
+  const v = document.getElementById('keyin').value.trim(), m = document.getElementById('keymsg');
+  if (!v) { m.innerHTML = '<div class="msg err">Paste your key first.</div>'; return; }
+  m.innerHTML = '<div class="msg chk">Checking the key with Global Quran…</div>';
+  setTimeout(() => {
+    if (/^gq_[A-Za-z0-9_]{4,}$/.test(v)) { m.innerHTML = '<div class="msg ok">✓ Key verified. Opening your settings…</div>'; ['st1', 'st2'].forEach(i => document.getElementById(i).classList.add('done')); setTimeout(() => { hasKey = true; show(); openTab('t2'); }, 900); }
+    else m.innerHTML = '<div class="msg err">That key was not recognised. Check it for extra spaces, or create a new one at docs.globalquran.com.</div>';
+  }, 700);
+};
+document.getElementById('dom').textContent = 'quietmornings.example';
+fillSel(); draw(); rsync(); show();
+</script>
+</body>
+</html>
