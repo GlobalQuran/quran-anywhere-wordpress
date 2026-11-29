@@ -15,7 +15,7 @@ class Global_Quran_Plugin {
 			register_widget( 'Global_Quran_Widget' );
 		} );
 		add_action( 'enqueue_block_editor_assets', function () {
-			wp_enqueue_style( 'gq-card' );
+			wp_enqueue_style( 'globalquran-mushaf' );
 		} );
 		if ( is_admin() ) {
 			Global_Quran_Admin::init();
@@ -27,20 +27,14 @@ class Global_Quran_Plugin {
 			add_option( Global_Quran_Settings::OPTION, Global_Quran_Settings::defaults(), '', false );
 		}
 		self::maybe_upgrade();
-		set_transient( 'gq_activated', 1, 60 );
+		set_transient( 'globalquran_activated', 1, 60 );
 	}
 
-	/**
-	 * 1.x kept three options (a key that was never released, and two CSS addresses for the old site's markup).
-	 * They are retired; a key has to be added again, because from 2.0 it is required.
-	 */
+	/** Fills in settings that are new since the saved version (and writes the defaults the first time). */
 	public static function maybe_upgrade() {
 		$have = get_option( Global_Quran_Settings::OPTION );
 		if ( is_array( $have ) && (int) ( $have['db'] ?? 0 ) >= Global_Quran_Settings::DB_VERSION ) {
 			return;
-		}
-		foreach ( array( 'gq_key', 'gq_css_url', 'gq_css_print_url' ) as $old ) {
-			delete_option( $old );
 		}
 		Global_Quran_Settings::write( array_merge( Global_Quran_Settings::defaults(), is_array( $have ) ? $have : array(), array( 'db' => Global_Quran_Settings::DB_VERSION ) ) );
 	}
@@ -62,7 +56,7 @@ class Global_Quran_Plugin {
 
 	public static function register_blocks() {
 		wp_register_script(
-			'gq-blocks',
+			'globalquran-blocks',
 			GLOBAL_QURAN_URL . 'blocks/blocks.js',
 			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-server-side-render', 'wp-i18n' ),
 			GLOBAL_QURAN_VERSION,
@@ -71,8 +65,8 @@ class Global_Quran_Plugin {
 		// the lists are only fetched when the block editor opens, never on a visitor's page view
 		add_action( 'enqueue_block_editor_assets', function () {
 			wp_localize_script(
-				'gq-blocks',
-				'GQ_BLOCKS',
+				'globalquran-blocks',
+				'globalquranBlocks',
 				array(
 					'hasKey'       => Global_Quran_Settings::has_key(),
 					'settings'     => admin_url( 'admin.php?page=globalquran' ),

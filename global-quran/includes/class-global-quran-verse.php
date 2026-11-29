@@ -16,8 +16,9 @@ class Global_Quran_Verse {
 	}
 
 	public static function register_assets() {
-		wp_register_style( 'gq-card', GLOBAL_QURAN_URL . 'assets/css/card.css', array(), GLOBAL_QURAN_VERSION );
-		wp_register_script( 'gq-card', GLOBAL_QURAN_URL . 'assets/js/card.js', array(), GLOBAL_QURAN_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_register_style( 'globalquran-card', GLOBAL_QURAN_URL . 'assets/css/card.css', array(), GLOBAL_QURAN_VERSION );
+		wp_register_style( 'globalquran-mushaf', GLOBAL_QURAN_URL . 'assets/css/mushaf-pages.css', array( 'globalquran-card' ), GLOBAL_QURAN_VERSION );
+		wp_register_script( 'globalquran-card', GLOBAL_QURAN_URL . 'assets/js/card.js', array(), GLOBAL_QURAN_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
 
 	public static function shortcode( $atts ) {
@@ -103,19 +104,18 @@ class Global_Quran_Verse {
 			return self::problem( $data->get_error_message() );
 		}
 
-		wp_enqueue_style( 'gq-card' );
+		wp_enqueue_style( 'globalquran-card' );
 
 		// Arabic
 		$ar_html = '';
 		$audio   = array();
-		$pages   = array();
 		for ( $n = $from; $n <= $to; $n++ ) {
 			if ( ! isset( $data['ar'][ $n ] ) ) {
 				continue;
 			}
 			$raw = $data['ar'][ $n ];
 			if ( $font === 'mushaf' && ! empty( $qcf[ $n ] ) ) {
-				$ar_html .= ( $ar_html !== '' ? ' ' : '' ) . self::mushaf_ayah( $qcf[ $n ], $pages );
+				$ar_html .= ( $ar_html !== '' ? ' ' : '' ) . self::mushaf_ayah( $qcf[ $n ] );
 			} else {
 				$ar_html .= ( $ar_html !== '' ? ' ' : '' ) . ( $tajweed && $font !== 'mushaf' ? self::tajweed_html( $raw ) : esc_html( $raw ) )
 					. ' <span class="gq-n">&#xFD3F;' . esc_html( self::arabic_digits( $n ) ) . '&#xFD3E;</span>';
@@ -160,7 +160,7 @@ class Global_Quran_Verse {
 		}
 		if ( $audio ) {
 			$meta .= '<button type="button" class="gq-play" aria-label="' . esc_attr__( 'Listen', 'global-quran' ) . '" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path class="gq-i-play" d="M8 5v14l11-7z"/><path class="gq-i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>';
-			wp_enqueue_script( 'gq-card' );
+			wp_enqueue_script( 'globalquran-card' );
 		}
 		if ( $read ) {
 			$meta .= '<a class="gq-more" href="' . esc_url( self::read_url( $surah, $from ) ) . '">' . esc_html__( 'Read in full', 'global-quran' ) . '</a>';
@@ -172,8 +172,10 @@ class Global_Quran_Verse {
 		}
 		$frame = $style === 'match' ? '' : '<span class="gq-frame" aria-hidden="true"><i class="gq-t"></i><i class="gq-b"></i><i class="gq-l"></i><i class="gq-r"></i><i class="gq-tl"></i><i class="gq-tr"></i><i class="gq-bl"></i><i class="gq-br"></i></span>';
 
-		$out  = $font === 'mushaf' ? self::page_fonts_css( $pages ) : '';
-		$out .= '<figure class="' . esc_attr( implode( ' ', $classes ) ) . '"' . ( $audio ? ' data-gq-audio="' . esc_attr( wp_json_encode( $audio ) ) . '"' : '' ) . '>';
+		if ( $font === 'mushaf' ) {
+			wp_enqueue_style( 'globalquran-mushaf' );
+		}
+		$out  = '<figure class="' . esc_attr( implode( ' ', $classes ) ) . '"' . ( $audio ? ' data-gq-audio="' . esc_attr( wp_json_encode( $audio ) ) . '"' : '' ) . '>';
 		$out .= $frame . '<div class="gq-in">';
 		if ( $show_ar ) {
 			$out .= '<blockquote class="gq-ar" dir="rtl" lang="ar"><p>' . $ar_html . '</p></blockquote>';
@@ -189,42 +191,21 @@ class Global_Quran_Verse {
 		return $out;
 	}
 
-	/** Pages whose fonts have already been declared on this page view. */
-	private static $declared = array();
-
 	/** One ayah in mushaf glyphs: each word is its page-font glyph over the real Arabic (hidden, for copy and screen readers); the last "word" is the ayah-end mark with its number. */
-	private static function mushaf_ayah( array $words, array &$pages ) {
+	private static function mushaf_ayah( array $words ) {
 		$out = array();
 		foreach ( $words as $w ) {
 			list( $glyph, $arabic, $page, $end ) = $w;
-			$pages[ $page ] = true;
 			$g = '<span class="gq-g p' . (int) $page . '" aria-hidden="true">' . esc_html( $glyph ) . '</span>';
 			$out[] = $end ? '<span class="gq-qe">' . $g . '</span>' : '<span class="gq-w">' . $g . '<span class="gq-sr">' . esc_html( $arabic ) . '</span></span>';
 		}
 		return implode( ' ', $out );
 	}
 
-	/** @font-face rules for the page fonts a card uses (the coloured tajweed font first, the plain one as its fallback), once per page view. */
-	private static function page_fonts_css( array $pages ) {
-		$css = '';
-		foreach ( array_keys( $pages ) as $p ) {
-			$p = (int) $p;
-			if ( isset( self::$declared[ $p ] ) ) {
-				continue;
-			}
-			self::$declared[ $p ] = true;
-			$base = Global_Quran_API::ASSETS_HOST . '/fonts/qcf/';
-			$css .= '@font-face{font-family:QCF2P' . $p . ';src:url(' . $base . 'v2-p' . $p . '.woff2) format("woff2");font-display:block}'
-				. '@font-face{font-family:QCF4P' . $p . ';src:url(' . $base . 'v4-p' . $p . '.woff2) format("woff2");font-display:block}'
-				. '.gq-g.p' . $p . '{font-family:QCF2P' . $p . '}.gq-tj .gq-g.p' . $p . '{font-family:QCF4P' . $p . ',QCF2P' . $p . '}';
-		}
-		return $css === '' ? '' : '<style>' . $css . '</style>';
-	}
-
 	private static function read_url( $surah, $ayah ) {
 		$page = (int) Global_Quran_Settings::get( 'quran_page' );
 		if ( $page && get_post_status( $page ) === 'publish' ) {
-			return add_query_arg( 'gq', $surah . ':' . $ayah, get_permalink( $page ) );
+			return add_query_arg( 'globalquran_ref', $surah . ':' . $ayah, get_permalink( $page ) );
 		}
 		return Global_Quran_Settings::reader_base() . '/' . $surah . ':' . $ayah;
 	}

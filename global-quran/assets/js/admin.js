@@ -1,7 +1,7 @@
-/* Global Quran settings screen: key check, translation picker, live previews. */
+/* Global Quran settings screen: key check, translation picker, previews. */
 ( function () {
 	'use strict';
-	var C = window.GQ_ADMIN || {};
+	var C = window.globalquranAdmin || {};
 	var OPT = 'globalquran_settings';
 	var I = C.i18n || {};
 
@@ -40,7 +40,7 @@
 			if ( ! key ) { say( 'err', I.empty ); return; }
 			say( 'chk', I.checking );
 			btn.disabled = true;
-			var body = new URLSearchParams( { action: 'gq_save_key', nonce: C.nonce, key: key } );
+			var body = new URLSearchParams( { action: 'globalquran_save_key', nonce: C.nonce, key: key } );
 			fetch( C.ajax, { method: 'POST', credentials: 'same-origin', body: body } )
 				.then( function ( r ) { return r.json(); } )
 				.then( function ( j ) {
@@ -58,6 +58,11 @@
 		}
 		btn.addEventListener( 'click', go );
 		input.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Enter' ) { e.preventDefault(); go(); } } );
+	} );
+
+	/* ---------- ask before resetting ---------- */
+	$$( '[data-confirm]' ).forEach( function ( a ) {
+		a.addEventListener( 'click', function ( e ) { if ( ! window.confirm( a.getAttribute( 'data-confirm' ) ) ) { e.preventDefault(); } } );
 	} );
 
 	/* ---------- translations picker ---------- */
@@ -115,8 +120,8 @@
 		if ( e.target.classList && e.target.classList.contains( 'gq-hex' ) ) { document.dispatchEvent( new CustomEvent( 'gq:change' ) ); }
 	} );
 
-	/* ---------- reader preview (the real reader, with the values on screen) ---------- */
-	var rp = $( '#gq-reader-preview' );
+	/* ---------- reader preview link (opens in a new tab, with the values on screen) ---------- */
+	var rp = $( '#gq-reader-open' );
 	if ( rp ) {
 		var S = C.saved || {};
 		var drawReader = debounce( function () {
@@ -136,8 +141,8 @@
 			q.set( 'key', C.key || '' );
 			if ( C.apiBase ) { q.set( 'api', C.apiBase ); }
 			var src = ( C.readerBase || 'https://globalquran.com' ) + '/?' + q.toString();
-			if ( rp.getAttribute( 'src' ) !== src ) { rp.setAttribute( 'src', src ); }
-		}, 500 );
+			rp.setAttribute( 'href', src );
+		}, 100 );
 		document.addEventListener( 'gq:change', drawReader );
 		drawReader();
 	}
@@ -204,7 +209,7 @@
 			var mine = ++seq;
 			$( '#gq-vcode' ).textContent = shortcode();
 			var o = opts();
-			o.action = 'gq_preview'; o.nonce = C.nonce; o.ref = ref();
+			o.action = 'globalquran_preview'; o.nonce = C.nonce; o.ref = ref();
 			sample.classList.add( 'loading' );
 			fetch( C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams( o ) } )
 				.then( function ( r ) { return r.json(); } )

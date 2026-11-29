@@ -35,7 +35,7 @@ class Global_Quran_API {
 	public static function get( $path, $timeout = 15 ) {
 		$key = Global_Quran_Settings::clean_key( Global_Quran_Settings::get( 'api_key' ) );
 		if ( $key === '' ) {
-			return new WP_Error( 'gq_no_key', __( 'No API key.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_no_key', __( 'No API key.', 'global-quran' ) );
 		}
 		$res = self::request( $path, $key, $timeout );
 		if ( is_wp_error( $res ) ) {
@@ -43,18 +43,18 @@ class Global_Quran_API {
 		}
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		if ( $code === 401 || $code === 403 ) {
-			return new WP_Error( 'gq_bad_key', __( 'The Global Quran API did not accept this key.', 'global-quran' ), array( 'status' => $code ) );
+			return new WP_Error( 'globalquran_bad_key', __( 'The Global Quran API did not accept this key.', 'global-quran' ), array( 'status' => $code ) );
 		}
 		if ( $code === 429 ) {
-			return new WP_Error( 'gq_rate', __( 'The Global Quran API says too many requests. Try again in a minute.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_rate', __( 'The Global Quran API says too many requests. Try again in a minute.', 'global-quran' ) );
 		}
 		if ( $code < 200 || $code >= 300 ) {
 			/* translators: %d: HTTP status */
-			return new WP_Error( 'gq_http', sprintf( __( 'The Global Quran API answered with an error (%d).', 'global-quran' ), $code ) );
+			return new WP_Error( 'globalquran_http', sprintf( __( 'The Global Quran API answered with an error (%d).', 'global-quran' ), $code ) );
 		}
 		$json = json_decode( wp_remote_retrieve_body( $res ), true );
 		if ( ! is_array( $json ) ) {
-			return new WP_Error( 'gq_json', __( 'The Global Quran API sent something unexpected.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_json', __( 'The Global Quran API sent something unexpected.', 'global-quran' ) );
 		}
 		return $json;
 	}
@@ -68,11 +68,11 @@ class Global_Quran_API {
 	public static function check_key( $key ) {
 		$key = Global_Quran_Settings::clean_key( $key );
 		if ( $key === '' ) {
-			return new WP_Error( 'gq_format', __( 'That does not look like an API key. Keys are letters, numbers, dashes and underscores.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_format', __( 'That does not look like an API key. Keys are letters, numbers, dashes and underscores.', 'global-quran' ) );
 		}
 		$res = self::request( '/v1/key/check', $key );
 		if ( is_wp_error( $res ) ) {
-			return new WP_Error( 'gq_net', __( 'Could not reach the Global Quran API from your server. Check that your host allows outgoing connections.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_net', __( 'Could not reach the Global Quran API from your server. Check that your host allows outgoing connections.', 'global-quran' ) );
 		}
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		if ( $code === 404 ) {
@@ -83,14 +83,14 @@ class Global_Quran_API {
 			if ( is_array( $json ) && ! empty( $json['valid'] ) ) {
 				return true;
 			}
-			return new WP_Error( 'gq_http', __( 'The Global Quran API did not answer as expected. Try again in a moment.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_http', __( 'The Global Quran API did not answer as expected. Try again in a moment.', 'global-quran' ) );
 		}
 		if ( $code === 401 || $code === 400 ) {
-			return new WP_Error( 'gq_bad_key', __( 'That key was not recognised. Check it for extra spaces, or create a new one at docs.globalquran.com.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_bad_key', __( 'That key was not recognised. Check it for extra spaces, or create a new one at docs.globalquran.com.', 'global-quran' ) );
 		}
 		if ( $code === 403 ) {
 			return new WP_Error(
-				'gq_denied',
+				'globalquran_denied',
 				sprintf(
 					/* translators: %s: this website's address */
 					__( 'The key is real, but it is switched off or is not allowed on %s. Check its settings at docs.globalquran.com, or add this website to the key.', 'global-quran' ),
@@ -99,24 +99,24 @@ class Global_Quran_API {
 			);
 		}
 		if ( $code === 429 ) {
-			return new WP_Error( 'gq_rate', __( 'The Global Quran API says too many requests. Try again in a minute.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_rate', __( 'The Global Quran API says too many requests. Try again in a minute.', 'global-quran' ) );
 		}
-		return new WP_Error( 'gq_http', __( 'The Global Quran API did not answer as expected. Try again in a moment.', 'global-quran' ) );
+		return new WP_Error( 'globalquran_http', __( 'The Global Quran API did not answer as expected. Try again in a moment.', 'global-quran' ) );
 	}
 
 	/** Older API without /v1/key/check: ask for Al-Fatiha with the key. */
 	private static function check_key_by_reading( $key ) {
 		$res = self::request( '/v1/surah/1/en.sahih', $key );
 		if ( is_wp_error( $res ) ) {
-			return new WP_Error( 'gq_net', __( 'Could not reach the Global Quran API from your server. Check that your host allows outgoing connections.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_net', __( 'Could not reach the Global Quran API from your server. Check that your host allows outgoing connections.', 'global-quran' ) );
 		}
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		if ( $code === 401 || $code === 403 ) {
-			return new WP_Error( 'gq_bad_key', __( 'That key was not recognised. Check it for extra spaces, or create a new one at docs.globalquran.com.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_bad_key', __( 'That key was not recognised. Check it for extra spaces, or create a new one at docs.globalquran.com.', 'global-quran' ) );
 		}
 		$json = json_decode( wp_remote_retrieve_body( $res ), true );
 		if ( $code !== 200 || empty( $json['quran'] ) ) {
-			return new WP_Error( 'gq_http', __( 'The Global Quran API did not answer as expected. Try again in a moment.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_http', __( 'The Global Quran API did not answer as expected. Try again in a moment.', 'global-quran' ) );
 		}
 		return true;
 	}
@@ -124,7 +124,7 @@ class Global_Quran_API {
 	/* ---------- lists (cached) ---------- */
 
 	private static function cached( $name, $ttl, $loader ) {
-		$k   = 'gq_' . $name . '_' . md5( Global_Quran_Settings::api_base() . GLOBAL_QURAN_VERSION );
+		$k   = 'globalquran_' . $name . '_' . md5( Global_Quran_Settings::api_base() . GLOBAL_QURAN_VERSION );
 		$hit = get_transient( $k );
 		if ( is_array( $hit ) ) {
 			return $hit;
@@ -257,7 +257,7 @@ class Global_Quran_API {
 	public static function surah_text( $surah, array $translation_ids, $arabic ) {
 		$surah = (int) $surah;
 		$ids   = array_merge( array( $arabic ), $translation_ids );
-		$k     = 'gq_txt_' . $surah . '_' . md5( implode( '|', $ids ) . Global_Quran_Settings::api_base() );
+		$k     = 'globalquran_txt_' . $surah . '_' . md5( implode( '|', $ids ) . Global_Quran_Settings::api_base() );
 		$hit   = get_transient( $k );
 		if ( is_array( $hit ) ) {
 			return $hit;
@@ -268,7 +268,7 @@ class Global_Quran_API {
 		}
 		$q = $j['quran'] ?? array();
 		if ( empty( $q[ $arabic ] ) ) {
-			return new WP_Error( 'gq_empty', __( 'The Quran text did not come back. Try again in a moment.', 'global-quran' ) );
+			return new WP_Error( 'globalquran_empty', __( 'The Quran text did not come back. Try again in a moment.', 'global-quran' ) );
 		}
 		$out = array( 'ar' => array(), 'tr' => array(), 'g' => array() );
 		foreach ( $q[ $arabic ] as $global => $row ) {
@@ -296,7 +296,7 @@ class Global_Quran_API {
 	 */
 	public static function qcf_range( $surah, $from, $to ) {
 		$surah = (int) $surah;
-		$k     = 'gq_qcf_' . $surah . '_' . (int) $from . '_' . (int) $to;
+		$k     = 'globalquran_qcf_' . $surah . '_' . (int) $from . '_' . (int) $to;
 		$hit   = get_transient( $k );
 		if ( is_array( $hit ) ) {
 			return $hit;
@@ -328,8 +328,8 @@ class Global_Quran_API {
 
 	public static function clear_cache() {
 		global $wpdb;
-		$like = $wpdb->esc_like( '_transient_gq_' ) . '%';
-		$like2 = $wpdb->esc_like( '_transient_timeout_gq_' ) . '%';
+		$like = $wpdb->esc_like( '_transient_globalquran_' ) . '%';
+		$like2 = $wpdb->esc_like( '_transient_timeout_globalquran_' ) . '%';
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $like, $like2 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 }

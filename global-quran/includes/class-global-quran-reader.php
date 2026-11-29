@@ -44,10 +44,10 @@ class Global_Quran_Reader {
 		$side  = array_key_exists( 'sidebar', $atts ) ? Global_Quran_Settings::bool( $atts['sidebar'] ) : (bool) $s['sidebar'];
 		$play  = array_key_exists( 'player', $atts ) ? Global_Quran_Settings::bool( $atts['player'] ) : (bool) $s['player'];
 		$login = array_key_exists( 'login', $atts ) ? Global_Quran_Settings::bool( $atts['login'] ) : (bool) $s['login'];
-		// a verse card's "Read in full" link opens the reader at that verse: ?gq=2:255
+		// a verse card's "Read in full" link opens the reader at that verse: ?globalquran_ref=2:255
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, digits only
-		$gq = isset( $_GET['gq'] ) && is_string( $_GET['gq'] ) ? sanitize_text_field( wp_unslash( $_GET['gq'] ) ) : '';
-		if ( $gq !== '' && preg_match( '/^(\d{1,3}):(\d{1,3})$/', $gq, $m ) && $m[1] >= 1 && $m[1] <= 114 ) {
+		$ref = isset( $_GET['globalquran_ref'] ) && is_string( $_GET['globalquran_ref'] ) ? sanitize_text_field( wp_unslash( $_GET['globalquran_ref'] ) ) : '';
+		if ( $ref !== '' && preg_match( '/^(\d{1,3}):(\d{1,3})$/', $ref, $m ) && $m[1] >= 1 && $m[1] <= 114 ) {
 			$surah = (int) $m[1];
 			$ayah  = (int) $m[2];
 		}

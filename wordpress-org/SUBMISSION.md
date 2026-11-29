@@ -1,5 +1,19 @@
 # Getting 2.0.0 onto wordpress.org
 
+## Where it stands (29 Nov 2026)
+
+- Submitted as a new plugin (slug `global-quran`) from the account `ibasit`. The review of 25 Nov asked for: proof that `ibasit` controls globalquran.com
+  (or a different name), no iframe inside wp-admin, no printed `<style>` tag, and prefixes of 4+ characters. The three code points are fixed in this repo.
+- Ownership: a TXT record `wordpressorg-ibasit-verification` on globalquran.com (`microservices/terraform/settings-dns.tf`, key `wporg-verify`).
+  Check it is live with `dig +short TXT globalquran.com` before replying.
+- **Done 29 Nov:** TXT record live, new zip (2.0.0) uploaded as `ibasit` and confirmed by email, reply sent in the review thread from i@basit.me.
+  The reply asks whether to continue with `global-quran` or reopen the old `globalquran`. Now waiting for the reviewer; do not send status requests.
+- For any further round: upload at https://wordpress.org/plugins/developers/add/, then **reply in the same email thread**.
+- The review key for the team is in migration `000033_wordpress_review_key` (traefik repo); remove it after approval.
+- The old plugin's code is still at https://plugins.svn.wordpress.org/globalquran/ (its readme says version 2.0, so a release on that slug needs a higher number, e.g. 3.0.0).
+
+## Older notes: the closed `globalquran` plugin
+
 **Status (23 Nov 2026):** the old `globalquran` plugin (contributor `ibasit`) was **closed by the plugins team on 28 January 2025, reason: Security Issue**
 (its settings page had no nonce, no capability check and unescaped output). Closed plugins cannot be updated until the team reopens them, so 2.0.0 does
 not reach existing installs until that happens. Only the owner of the wordpress.org account `ibasit` can do the steps below.
@@ -32,7 +46,7 @@ and the official **Plugin Check** tool reports no errors and no warnings (run it
 > The plugin was closed for a security issue in its old settings page. I have rewritten it from scratch as version 2.0.0 (zip attached).
 > Every admin action now checks `manage_options` and a nonce, all input is sanitised and all output is escaped, the only things stored are one settings
 > option and cached API answers (transients), and Plugin Check (the official plugin) reports no errors or warnings. The plugin talks to our own API (api.globalquran.com,
-> documented in the readme under "External services") and shows our reader in a sandboxed frame; no visitor data is sent. Please review it and reopen the plugin
+> documented in the readme under "External services") and shows our reader in a frame on the public pages that use it. Please review it and reopen the plugin
 > so existing installs can update.
 >
 > Thank you,

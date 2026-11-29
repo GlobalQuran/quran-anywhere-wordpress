@@ -55,6 +55,16 @@
 		return h( ServerSideRender, { block: name, attributes: props.attributes, EmptyResponsePlaceholder: function () { return h( 'p', null, __( 'Nothing to show for these settings.', 'global-quran' ) ); } } );
 	}
 
+	/* No frame inside wp-admin: the editor shows a note, and the reader itself appears on the page (use the editor's Preview). */
+	function readerPlaceholder() {
+		if ( ! cfg.hasKey ) { return noKey(); }
+		return h( el.Placeholder, {
+			icon: 'book-alt',
+			label: __( 'Global Quran Reader', 'global-quran' ),
+			instructions: __( 'The reader appears here on your published page. Use Preview to see it with these settings.', 'global-quran' )
+		} );
+	}
+
 	/* ---------- Reader ---------- */
 	wp.blocks.registerBlockType( 'globalquran/reader', {
 		edit: function ( props ) {
@@ -71,7 +81,7 @@
 						h( el.SelectControl, { label: __( 'Audio player', 'global-quran' ), value: a.player || '', options: YES_NO, onChange: function ( v ) { set( { player: v || undefined } ); } } ),
 						h( el.TextControl, { type: 'number', label: __( 'Height (px)', 'global-quran' ), value: a.height || '', min: 200, onChange: function ( v ) { set( { height: parseInt( v, 10 ) || undefined } ); } } )
 					) ),
-				preview( 'globalquran/reader', props ) );
+				readerPlaceholder() );
 		},
 		save: function () { return null; }
 	} );
@@ -107,4 +117,4 @@
 		},
 		save: function () { return null; }
 	} );
-} )( window.wp, window.GQ_BLOCKS );
+} )( window.wp, window.globalquranBlocks );

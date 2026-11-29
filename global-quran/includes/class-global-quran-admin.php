@@ -14,11 +14,11 @@ class Global_Quran_Admin {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'key_notice' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( GLOBAL_QURAN_FILE ), array( __CLASS__, 'action_links' ) );
-		add_action( 'wp_ajax_gq_save_key', array( __CLASS__, 'ajax_save_key' ) );
-		add_action( 'wp_ajax_gq_preview', array( __CLASS__, 'ajax_preview' ) );
-		add_action( 'admin_post_gq_clear_cache', array( __CLASS__, 'post_clear_cache' ) );
-		add_action( 'admin_post_gq_reset', array( __CLASS__, 'post_reset' ) );
-		add_action( 'admin_post_gq_create_page', array( __CLASS__, 'post_create_page' ) );
+		add_action( 'wp_ajax_globalquran_save_key', array( __CLASS__, 'ajax_save_key' ) );
+		add_action( 'wp_ajax_globalquran_preview', array( __CLASS__, 'ajax_preview' ) );
+		add_action( 'admin_post_globalquran_clear_cache', array( __CLASS__, 'post_clear_cache' ) );
+		add_action( 'admin_post_globalquran_reset', array( __CLASS__, 'post_reset' ) );
+		add_action( 'admin_post_globalquran_create_page', array( __CLASS__, 'post_create_page' ) );
 	}
 
 	public static function menu() {
@@ -40,8 +40,8 @@ class Global_Quran_Admin {
 			array( 'type' => 'array', 'sanitize_callback' => array( 'Global_Quran_Settings', 'sanitize' ), 'default' => Global_Quran_Settings::defaults() )
 		);
 		// after activation, open the settings (the key is the first thing to do)
-		if ( get_transient( 'gq_activated' ) && ! isset( $_GET['activate-multi'] ) && current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			delete_transient( 'gq_activated' );
+		if ( get_transient( 'globalquran_activated' ) && ! isset( $_GET['activate-multi'] ) && current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			delete_transient( 'globalquran_activated' );
 			wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG ) );
 			exit;
 		}
@@ -73,10 +73,10 @@ class Global_Quran_Admin {
 		if ( $hook !== 'toplevel_page_' . self::SLUG ) {
 			return;
 		}
-		wp_enqueue_style( 'gq-admin', GLOBAL_QURAN_URL . 'assets/css/admin.css', array(), GLOBAL_QURAN_VERSION );
-		wp_enqueue_style( 'gq-card' );
-		wp_enqueue_script( 'gq-card' );
-		wp_enqueue_script( 'gq-admin', GLOBAL_QURAN_URL . 'assets/js/admin.js', array(), GLOBAL_QURAN_VERSION, true );
+		wp_enqueue_style( 'globalquran-admin', GLOBAL_QURAN_URL . 'assets/css/admin.css', array(), GLOBAL_QURAN_VERSION );
+		wp_enqueue_style( 'globalquran-mushaf' );
+		wp_enqueue_script( 'globalquran-card' );
+		wp_enqueue_script( 'globalquran-admin', GLOBAL_QURAN_URL . 'assets/js/admin.js', array(), GLOBAL_QURAN_VERSION, true );
 
 		$s       = Global_Quran_Settings::all();
 		$surahs  = array();
@@ -90,11 +90,11 @@ class Global_Quran_Admin {
 			}
 		}
 		wp_localize_script(
-			'gq-admin',
-			'GQ_ADMIN',
+			'globalquran-admin',
+			'globalquranAdmin',
 			array(
 				'ajax'      => admin_url( 'admin-ajax.php' ),
-				'nonce'     => wp_create_nonce( 'gq_admin' ),
+				'nonce'     => wp_create_nonce( 'globalquran_admin' ),
 				'hasKey'    => Global_Quran_Settings::has_key(),
 				'readerBase' => Global_Quran_Settings::reader_base(),
 				'apiBase'   => trim( (string) $s['api_url'] ) !== '' ? Global_Quran_Settings::api_base() : '',
@@ -204,7 +204,7 @@ class Global_Quran_Admin {
 
 	private static function flash() {
 		// phpcs:ignore WordPress.Security.NonceVerification
-		$m = isset( $_GET['gq_msg'] ) ? sanitize_key( wp_unslash( $_GET['gq_msg'] ) ) : '';
+		$m = isset( $_GET['globalquran_msg'] ) ? sanitize_key( wp_unslash( $_GET['globalquran_msg'] ) ) : '';
 		$texts = array(
 			'cache'  => __( 'Verse cache cleared.', 'global-quran' ),
 			'reset'  => __( 'Settings restored to their defaults. Your API key was kept.', 'global-quran' ),
@@ -297,15 +297,14 @@ class Global_Quran_Admin {
 		return $map[ $code ] ?? strtoupper( $code );
 	}
 
-	private static function preview_box( $kind ) {
+	/** No frame inside wp-admin: a link that opens the reader in a new tab (admin.js adds the settings on screen to it). */
+	private static function preview_box() {
 		?>
 		<div class="gq-card-box gq-sticky">
-			<h3><?php echo $kind === 'reader' ? esc_html__( 'Live preview', 'global-quran' ) : esc_html__( 'Preview', 'global-quran' ); ?></h3>
+			<h3><?php esc_html_e( 'Preview', 'global-quran' ); ?></h3>
 			<div class="gq-in">
-				<?php if ( $kind === 'reader' ) : ?>
-					<iframe id="gq-reader-preview" title="<?php esc_attr_e( 'Reader preview', 'global-quran' ); ?>" loading="lazy" style="width:100%;height:440px;border:1px solid #dcdcde;border-radius:8px;background:#e6e6e2"></iframe>
-					<p class="description"><?php esc_html_e( 'This is the real reader, using the settings on this screen (before you save).', 'global-quran' ); ?></p>
-				<?php endif; ?>
+				<p><a class="button button-primary" id="gq-reader-open" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( Global_Quran_Settings::reader_base() ); ?>"><?php esc_html_e( 'Preview the reader in a new tab', 'global-quran' ); ?> <span aria-hidden="true">↗</span></a></p>
+				<p class="description"><?php esc_html_e( 'Opens the reader on GlobalQuran.com with the settings on this screen, before you save them.', 'global-quran' ); ?></p>
 			</div>
 		</div>
 		<?php
@@ -391,7 +390,7 @@ class Global_Quran_Admin {
 			</div></div>
 			<?php self::form_close(); ?>
 			<div class="gq-side">
-				<?php self::preview_box( 'reader' ); ?>
+				<?php self::preview_box(); ?>
 				<div class="gq-card-box"><h3><?php esc_html_e( 'Add the reader', 'global-quran' ); ?></h3><div class="gq-in">
 					<pre class="gq-code">[globalquran]</pre>
 					<p class="description"><?php esc_html_e( 'or the “Global Quran Reader” block. Each one can override these settings, for example', 'global-quran' ); ?> <code>[globalquran surah="36" theme="night"]</code>.</p>
@@ -420,7 +419,7 @@ class Global_Quran_Admin {
 					<p class="description"><?php esc_html_e( 'Day and Night use the Global Quran golden frame. Used when a card does not say otherwise.', 'global-quran' ); ?></p></div></div>
 			</div></div>
 			<?php self::form_close(); ?>
-			<div class="gq-side"><?php self::preview_box( 'reader' ); ?></div>
+			<div class="gq-side"><?php self::preview_box(); ?></div>
 		</div>
 		<?php
 	}
@@ -432,7 +431,7 @@ class Global_Quran_Admin {
 			<?php self::form_open( '_tab_verse' ); ?>
 			<div class="gq-card-box"><div class="gq-in">
 				<div class="gq-row gq-builder"><label class="gq-t"><?php esc_html_e( 'Verse', 'global-quran' ); ?></label><div>
-					<?php self::surah_select( 'gq_b_surah', 112, false, 'gq-b-surah' ); ?>
+					<?php self::surah_select( 'globalquran_b_surah', 112, false, 'gq-b-surah' ); ?>
 					<span class="gq-ayahwrap"><?php esc_html_e( 'ayah', 'global-quran' ); ?> <select id="gq-b-from"></select> <?php esc_html_e( 'to', 'global-quran' ); ?> <select id="gq-b-to"></select></span>
 					<p class="description"><?php esc_html_e( 'Only for the preview and the shortcode below. It is not saved: each card says which verse it shows.', 'global-quran' ); ?></p></div></div>
 				<div class="gq-row"><label class="gq-t"><?php esc_html_e( 'Translation', 'global-quran' ); ?></label><div>
@@ -507,7 +506,7 @@ class Global_Quran_Admin {
 					array( 'select' => array( 'name' => true, 'id' => true, 'class' => true ), 'option' => array( 'value' => true, 'selected' => true, 'class' => true ) )
 				);
 				?>
-				<a class="button gq-btn-ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=gq_create_page' ), 'gq_create_page' ) ); ?>"><?php esc_html_e( 'Create a Quran page', 'global-quran' ); ?></a>
+				<a class="button gq-btn-ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=globalquran_create_page' ), 'globalquran_create_page' ) ); ?>"><?php esc_html_e( 'Create a Quran page', 'global-quran' ); ?></a>
 				<p class="description"><?php esc_html_e( 'The “Read in full” link on verse cards goes here, opening the reader at that verse.', 'global-quran' ); ?></p></div></div>
 		</div></div>
 		<?php self::form_close(); ?>
@@ -534,9 +533,9 @@ class Global_Quran_Admin {
 		<?php self::form_close(); ?>
 		<div class="gq-card-box"><div class="gq-in">
 			<div class="gq-row"><label class="gq-t"><?php esc_html_e( 'Verse cache', 'global-quran' ); ?></label><div><?php esc_html_e( 'Verse text is kept for 30 days so cards load fast.', 'global-quran' ); ?>
-				<a class="button gq-btn-ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=gq_clear_cache' ), 'gq_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear cache', 'global-quran' ); ?></a></div></div>
+				<a class="button gq-btn-ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=globalquran_clear_cache' ), 'globalquran_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear cache', 'global-quran' ); ?></a></div></div>
 			<div class="gq-row"><label class="gq-t"><?php esc_html_e( 'Reset', 'global-quran' ); ?></label><div>
-				<a class="button gq-btn-ghost" onclick="return confirm('<?php echo esc_js( __( 'Restore all settings to their defaults? Your API key is kept.', 'global-quran' ) ); ?>')" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=gq_reset' ), 'gq_reset' ) ); ?>"><?php esc_html_e( 'Restore defaults', 'global-quran' ); ?></a></div></div>
+				<a class="button gq-btn-ghost" data-confirm="<?php esc_attr_e( 'Restore all settings to their defaults? Your API key is kept.', 'global-quran' ); ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=globalquran_reset' ), 'globalquran_reset' ) ); ?>"><?php esc_html_e( 'Restore defaults', 'global-quran' ); ?></a></div></div>
 		</div></div>
 		<?php
 	}
@@ -570,7 +569,7 @@ class Global_Quran_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Not allowed.', 'global-quran' ) ), 403 );
 		}
-		check_ajax_referer( 'gq_admin', 'nonce' );
+		check_ajax_referer( 'globalquran_admin', 'nonce' );
 	}
 
 	public static function ajax_save_key() {
@@ -612,12 +611,12 @@ class Global_Quran_Admin {
 	}
 
 	private static function back( $msg, $tab = 'advanced' ) {
-		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&tab=' . $tab . '&gq_msg=' . $msg ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&tab=' . $tab . '&globalquran_msg=' . $msg ) );
 		exit;
 	}
 
 	public static function post_clear_cache() {
-		check_admin_referer( 'gq_clear_cache' );
+		check_admin_referer( 'globalquran_clear_cache' );
 		if ( current_user_can( 'manage_options' ) ) {
 			Global_Quran_API::clear_cache();
 		}
@@ -625,7 +624,7 @@ class Global_Quran_Admin {
 	}
 
 	public static function post_reset() {
-		check_admin_referer( 'gq_reset' );
+		check_admin_referer( 'globalquran_reset' );
 		if ( current_user_can( 'manage_options' ) ) {
 			$keep = array_intersect_key( Global_Quran_Settings::all(), array_flip( array( 'api_key', 'key_checked' ) ) );
 			Global_Quran_Settings::write( array_merge( Global_Quran_Settings::defaults(), $keep ) );
@@ -634,7 +633,7 @@ class Global_Quran_Admin {
 	}
 
 	public static function post_create_page() {
-		check_admin_referer( 'gq_create_page' );
+		check_admin_referer( 'globalquran_create_page' );
 		if ( ! current_user_can( 'publish_pages' ) || ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'global-quran' ) );
 		}

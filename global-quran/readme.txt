@@ -59,7 +59,7 @@ Terms and privacy: https://globalquran.com/privacy.html
 1. A verse card in the Global Quran Mushaf font with tajweed colours, the Day look and its golden frame, with a Listen button.
 2. The full reader on a page of your site: read, translate, listen.
 3. Verse card settings with a live preview: verse, translations, font, look and size.
-4. Reader settings with a live preview of the real reader.
+4. Reader settings, with a button that previews the reader in a new tab.
 5. The Start screen once your free API key is saved.
 
 == Installation ==
@@ -85,7 +85,7 @@ Version 1 copied the old website's markup into your page and needed two styleshe
 * Rebuilt for current WordPress (6.0 to 7.1) and PHP 7.4+.
 * New: verse cards (shortcode, block, widget) with Global Quran Day and Night looks, "match my theme", the Mushaf font with tajweed colours by default and simple Arabic fonts as an option.
 * New: "Global Quran Reader" block and `[globalquran]` shortcode with every embed setting (surah, translations, font, theme, accent colour, surah list, player, sign-in, height).
-* New: settings screen with live preview. An API key is required.
+* New: settings screen with previews. An API key is required.
 * The `{GlobalQuran}` tag still works.
 
 = 1.0 =
