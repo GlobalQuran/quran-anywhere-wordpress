@@ -1,53 +1,47 @@
-# Getting 2.0.0 onto wordpress.org
+# Releasing on wordpress.org
 
-## Where it stands (29 Nov 2026)
+## Where it stands (7 Dec 2026)
 
-- Submitted as a new plugin (slug `global-quran`) from the account `ibasit`. The review of 25 Nov asked for: proof that `ibasit` controls globalquran.com
-  (or a different name), no iframe inside wp-admin, no printed `<style>` tag, and prefixes of 4+ characters. The three code points are fixed in this repo.
-- Ownership: a TXT record `wordpressorg-ibasit-verification` on globalquran.com (`microservices/terraform/settings-dns.tf`, key `wporg-verify`).
-  Check it is live with `dig +short TXT globalquran.com` before replying.
-- **Done 29 Nov:** TXT record live, new zip (2.0.0) uploaded as `ibasit` and confirmed by email, reply sent in the review thread from i@basit.me.
-  The reply asks whether to continue with `global-quran` or reopen the old `globalquran`. Now waiting for the reviewer; do not send status requests.
-- For any further round: upload at https://wordpress.org/plugins/developers/add/, then **reply in the same email thread**.
-- The review key for the team is in migration `000033_wordpress_review_key` (traefik repo); remove it after approval.
-- The old plugin's code is still at https://plugins.svn.wordpress.org/globalquran/ (its readme says version 2.0, so a release on that slug needs a higher number, e.g. 3.0.0).
+- **Re-listed.** https://wordpress.org/plugins/globalquran/ serves 3.0.0. The team wrote that it may follow up if the reporter of the CSRF has more.
+- Decided: **reopen the old plugin, slug `globalquran`**, with the rewrite as version **3.0.0** (the old readme said stable tag 2.0). Reasons:
+  existing installs can update, and the review of the new submission (`global-quran`) answered on 30 Nov that a new submission cannot use `globalquran`.
+- The old plugin was closed on 28 Jan 2025 for a CSRF vulnerability: `gq_admin.php` saved whatever was posted with no nonce and no capability check
+  (its menu was open to any user level 1 and up) and printed the saved values unescaped.
+- The closure notice asks for: fix it, review security and coding standards, run **Plugin Check**, raise the version, update "Tested up to",
+  **commit to SVN**, then **reply to the closure email** to ask for a re-review.
+- **Committed to SVN 6 Dec: revision 3846948** (trunk, assets, tags/3.0.0).
+- Replies sent 6 Dec (00:20 in the "Review in Progress" thread, 00:21 on the closure notice thread).
+- The SVN password comes from the `ibasit` profile (Account & Security, SVN credentials) and only the owner types it.
+- Checked 6 Dec on WordPress 7.1.5, PHP 7.4: Plugin Check on 3.0.0, all categories, reports no errors, but its five runtime performance checks
+  answer HTTP 400 on the SQLite test site and so do not run (by hand: nothing loads on pages without a card or reader; styles 214 KB of the 300 KB limit,
+  script 1.4 KB, deferred). Updating the old 2.0 plugin to the 3.0.0 zip through the WordPress upgrader keeps it active; `{GlobalQuran}` pages show
+  the reader once a key is saved.
+- `svn` runs through Docker (local image `gq-svn`: alpine + subversion + rsync; Homebrew refused until the Command Line Tools are updated).
+  The working copy is `dist/svn-globalquran`. For a later change: stage it there (see below), then the owner commits with:
+  `docker run --rm -it -v "$PWD/dist/svn-globalquran:/wc" -w /wc gq-svn svn commit -m "<version>: <what changed>" --username ibasit --no-auth-cache`
+- Still open: confirm the `global-quran` submission is closed (the 6 Dec replies asked), remove the temporary review API key and, if wanted, the ownership TXT record
+  (both are managed in the private repositories).
 
-## Older notes: the closed `globalquran` plugin
+## Commit to SVN
 
-**Status (23 Nov 2026):** the old `globalquran` plugin (contributor `ibasit`) was **closed by the plugins team on 28 January 2025, reason: Security Issue**
-(its settings page had no nonce, no capability check and unescaped output). Closed plugins cannot be updated until the team reopens them, so 2.0.0 does
-not reach existing installs until that happens. Only the owner of the wordpress.org account `ibasit` can do the steps below.
+```
+make zip && make svn
+svn co https://plugins.svn.wordpress.org/globalquran svn-globalquran
+rsync -a --delete --exclude .svn dist/svn/trunk/  svn-globalquran/trunk/
+mkdir -p svn-globalquran/assets svn-globalquran/tags/3.0.0
+rsync -a dist/svn/assets/      svn-globalquran/assets/
+rsync -a dist/svn/tags/3.0.0/  svn-globalquran/tags/3.0.0/
+cd svn-globalquran
+svn add --force .
+svn status | awk '/^!/ {print $2}' | xargs -n1 svn rm      # the old gq_admin.php and screenshot-1.jpg
+svn status                                                 # read it before committing
+svn ci -m "3.0.0: security fix (CSRF) and rewrite" --username ibasit
+```
 
-2.0.0 was rewritten around exactly those problems: every admin action checks a capability and a nonce, all input is sanitised and all output escaped,
-and the official **Plugin Check** tool reports no errors and no warnings (run it again before each release: install the plugin "Plugin Check", then Tools > Plugin Check).
+The listing images are ready and `make svn` puts them in `assets/`: icons, `banner-772x250.png`, `banner-1544x500.png` and five screenshots
+(described under `== Screenshots ==` in readme.txt). The banner is rebuilt from `wordpress-org/src/banner.html` with headless Chrome.
 
-## Steps
+## History
 
-1. Find the closure email from `plugins@wordpress.org` (sent to the account email of `ibasit`, around 28 Jan 2025). Reply to it (keep the subject), say the plugin was rewritten, and attach
-   `dist/global-quran-2.0.0.zip` (`make zip`). Draft below. The team reviews the zip and, when it is fine, reopens the plugin and asks for it to go into SVN.
-   (If there is no email: write to plugins@wordpress.org from the `ibasit` address, quoting the slug `global-quran`.)
-2. When they say to commit it: `make svn`, then
-   ```
-   svn co https://plugins.svn.wordpress.org/global-quran svn-global-quran
-   rsync -a --delete dist/svn/trunk/  svn-global-quran/trunk/
-   rsync -a --delete dist/svn/assets/ svn-global-quran/assets/
-   rsync -a dist/svn/tags/2.0.0/      svn-global-quran/tags/2.0.0/   # (create the folder first)
-   cd svn-global-quran && svn add --force . && svn ci -m "2.0.0: rewrite (API key required, verse cards, block, widget)"
-   ```
-   The old files (`gq_admin.php`, `screenshot-1.jpg`) disappear with `--delete`.
-3. The listing images are ready and `make svn` puts them in `assets/`: icons, `banner-772x250.png`, `banner-1544x500.png` and five screenshots (described under `== Screenshots ==` in readme.txt). The banner is rebuilt from `wordpress-org/src/banner.html` with headless Chrome.
-
-## Draft reply
-
-> Subject: Re: [WordPress.org Plugins] Plugin closed: Global Quran (global-quran)
->
-> Hello,
->
-> The plugin was closed for a security issue in its old settings page. I have rewritten it from scratch as version 2.0.0 (zip attached).
-> Every admin action now checks `manage_options` and a nonce, all input is sanitised and all output is escaped, the only things stored are one settings
-> option and cached API answers (transients), and Plugin Check (the official plugin) reports no errors or warnings. The plugin talks to our own API (api.globalquran.com,
-> documented in the readme under "External services") and shows our reader in a frame on the public pages that use it. Please review it and reopen the plugin
-> so existing installs can update.
->
-> Thank you,
-> Basit (ibasit)
+- 29 Nov 2026: 2.0.0 submitted as a new plugin (slug `global-quran`) from `ibasit`; ownership TXT record `wordpressorg-ibasit-verification` live
+  on globalquran.com; the 25 Nov review points (no iframe in wp-admin, no printed `<style>`, longer prefixes) are fixed in this repo.

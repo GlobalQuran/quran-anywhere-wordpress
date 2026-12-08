@@ -5,7 +5,7 @@ Tags: quran, koran, islam, ayah, tajweed
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,7 @@ Global Quran puts the Quran on your WordPress site with the same reader as [Glob
 
 `[globalquran_verse ref="2:255"]`, `[globalquran_verse ref="112:1-4" style="night" tajweed="yes"]`
 
-The old `{GlobalQuran}` tag from version 1 still shows the reader.
+The `{GlobalQuran}` tag of the earlier versions still shows the reader.
 
 = Blocks and widget =
 
@@ -71,17 +71,24 @@ Terms and privacy: https://globalquran.com/privacy.html
 == Frequently Asked Questions ==
 
 = Do I need an API key? =
-Yes, from version 2.0. It is free. Create it at docs.globalquran.com and restrict it to your domain.
+Yes, from version 3.0. It is free. Create it at docs.globalquran.com and restrict it to your domain.
 
 = Does {GlobalQuran} from the old plugin still work? =
 Yes, once a key is added.
 
 = The old CSS settings are gone. =
-Version 1 copied the old website's markup into your page and needed two stylesheet addresses. Version 2 uses a frame, so there is nothing to style.
+Earlier versions copied the old website's markup into your page and needed two stylesheet addresses. Version 3 uses a frame, so there is nothing to style.
+
+== Upgrade Notice ==
+
+= 3.0.0 =
+Security update and rewrite. A free API key is now required: add it under Global Quran after updating, and your {GlobalQuran} tags show the reader again.
 
 == Changelog ==
 
-= 2.0.0 =
+= 3.0.0 =
+* Security: fixes a cross-site request forgery (CSRF) in the settings page of earlier versions. Everyone using an earlier version should update.
+* The plugin is rewritten: every settings action checks the administrator's permission and a security token (nonce), input is cleaned and output escaped. The page no longer copies the old website's HTML into yours.
 * Rebuilt for current WordPress (6.0 to 7.1) and PHP 7.4+.
 * New: verse cards (shortcode, block, widget) with Global Quran Day and Night looks, "match my theme", the Mushaf font with tajweed colours by default and simple Arabic fonts as an option.
 * New: "Global Quran Reader" block and `[globalquran]` shortcode with every embed setting (surah, translations, font, theme, accent colour, surah list, player, sign-in, height).

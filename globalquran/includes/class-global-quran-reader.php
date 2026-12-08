@@ -93,7 +93,7 @@ class Global_Quran_Reader {
 		return sprintf(
 			'<div class="gq-reader"><iframe src="%s" title="%s" loading="lazy" allow="autoplay" allowtransparency="true" style="display:block;width:100%%;max-width:100%%;border:0;background:transparent;height:%dpx"></iframe></div>',
 			esc_url( $src ),
-			esc_attr__( 'Quran reader, GlobalQuran.com', 'global-quran' ),
+			esc_attr__( 'Quran reader, GlobalQuran.com', 'globalquran' ),
 			$h
 		);
 	}

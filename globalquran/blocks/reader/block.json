@@ -13,7 +13,7 @@
 		"reader",
 		"global quran"
 	],
-	"textdomain": "global-quran",
+	"textdomain": "globalquran",
 	"attributes": {
 		"surah": {
 			"type": "number"

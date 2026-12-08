@@ -1,6 +1,6 @@
 <?php
 /**
- * Boot, activation, upgrade from the 1.x plugin, blocks and widget.
+ * Boot, activation, upgrade from the earlier plugin, blocks and widget.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -47,8 +47,8 @@ class Global_Quran_Plugin {
 		if ( current_user_can( 'manage_options' ) ) {
 			return '<p class="gq-problem">' . sprintf(
 				/* translators: %s: link to the settings page */
-				esc_html__( 'Global Quran needs an API key before it can show anything. %s (only site administrators see this note).', 'global-quran' ),
-				'<a href="' . esc_url( admin_url( 'admin.php?page=globalquran' ) ) . '">' . esc_html__( 'Add your free key', 'global-quran' ) . '</a>'
+				esc_html__( 'Global Quran needs an API key before it can show anything. %s (only site administrators see this note).', 'globalquran' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=globalquran' ) ) . '">' . esc_html__( 'Add your free key', 'globalquran' ) . '</a>'
 			) . '</p>';
 		}
 		return '';

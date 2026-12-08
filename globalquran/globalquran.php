@@ -3,19 +3,19 @@
  * Plugin Name:       Global Quran
  * Plugin URI:        https://docs.globalquran.com/embed
  * Description:       Put the Quran on your site: the full reader (read, translate, listen) and verse cards for one ayah or a range, as a shortcode, a block or a widget. Needs a free Global Quran API key.
- * Version:           2.0.0
+ * Version:           3.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Basit
  * Author URI:        https://globalquran.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       global-quran
+ * Text Domain:       globalquran
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GLOBAL_QURAN_VERSION', '2.0.0' );
+define( 'GLOBAL_QURAN_VERSION', '3.0.0' );
 define( 'GLOBAL_QURAN_FILE', __FILE__ );
 define( 'GLOBAL_QURAN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GLOBAL_QURAN_URL', plugin_dir_url( __FILE__ ) );

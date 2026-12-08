@@ -60,7 +60,7 @@ class Global_Quran_Verse {
 			$to = (int) $atts['to'];
 		}
 		if ( $surah < 1 || $surah > 114 ) {
-			return self::problem( __( 'Global Quran verse card: choose a surah (1 to 114).', 'global-quran' ) );
+			return self::problem( __( 'Global Quran verse card: choose a surah (1 to 114).', 'globalquran' ) );
 		}
 		$surahs = Global_Quran_API::surahs();
 		$count  = isset( $surahs[ $surah ] ) ? (int) $surahs[ $surah ]['ayahs'] : 286;
@@ -128,7 +128,7 @@ class Global_Quran_Verse {
 			}
 		}
 		if ( $ar_html === '' ) {
-			return self::problem( __( 'Those ayahs were not found in this surah.', 'global-quran' ) );
+			return self::problem( __( 'Those ayahs were not found in this surah.', 'globalquran' ) );
 		}
 
 		// Translations
@@ -159,11 +159,11 @@ class Global_Quran_Verse {
 			$meta .= '<span class="gq-ref">' . esc_html( trim( $name . ' · ' . $surah . ':' . $range, ' ·' ) ) . '</span>';
 		}
 		if ( $audio ) {
-			$meta .= '<button type="button" class="gq-play" aria-label="' . esc_attr__( 'Listen', 'global-quran' ) . '" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path class="gq-i-play" d="M8 5v14l11-7z"/><path class="gq-i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>';
+			$meta .= '<button type="button" class="gq-play" aria-label="' . esc_attr__( 'Listen', 'globalquran' ) . '" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path class="gq-i-play" d="M8 5v14l11-7z"/><path class="gq-i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>';
 			wp_enqueue_script( 'globalquran-card' );
 		}
 		if ( $read ) {
-			$meta .= '<a class="gq-more" href="' . esc_url( self::read_url( $surah, $from ) ) . '">' . esc_html__( 'Read in full', 'global-quran' ) . '</a>';
+			$meta .= '<a class="gq-more" href="' . esc_url( self::read_url( $surah, $from ) ) . '">' . esc_html__( 'Read in full', 'globalquran' ) . '</a>';
 		}
 
 		$classes = array( 'gq-card', 'gq-' . $style, 'gq-font-' . $font, 'gq-sz-' . $size, 'gq-al-' . $align );

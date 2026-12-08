@@ -9,8 +9,8 @@ class Global_Quran_Widget extends WP_Widget {
 	public function __construct() {
 		parent::__construct(
 			'globalquran_verse',
-			__( 'Global Quran Verse card', 'global-quran' ),
-			array( 'description' => __( 'One ayah, a range of ayahs, or a short surah.', 'global-quran' ) )
+			__( 'Global Quran Verse card', 'globalquran' ),
+			array( 'description' => __( 'One ayah, a range of ayahs, or a short surah.', 'globalquran' ) )
 		);
 	}
 
@@ -39,24 +39,24 @@ class Global_Quran_Widget extends WP_Widget {
 		$style = $instance['style'] ?? '';
 		$size  = $instance['size'] ?? '';
 		?>
-		<p><label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Title', 'global-quran' ); ?></label>
+		<p><label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Title', 'globalquran' ); ?></label>
 		<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>"></p>
-		<p><label for="<?php echo esc_attr( $this->get_field_id( 'ref' ) ); ?>"><?php esc_html_e( 'Verse', 'global-quran' ); ?></label>
+		<p><label for="<?php echo esc_attr( $this->get_field_id( 'ref' ) ); ?>"><?php esc_html_e( 'Verse', 'globalquran' ); ?></label>
 		<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'ref' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'ref' ) ); ?>" type="text" value="<?php echo esc_attr( $ref ); ?>" placeholder="2:255">
-		<small><?php esc_html_e( 'An ayah (2:255), a range (112:1-4) or a surah (112).', 'global-quran' ); ?></small></p>
-		<p><label for="<?php echo esc_attr( $this->get_field_id( 'style' ) ); ?>"><?php esc_html_e( 'Style', 'global-quran' ); ?></label>
+		<small><?php esc_html_e( 'An ayah (2:255), a range (112:1-4) or a surah (112).', 'globalquran' ); ?></small></p>
+		<p><label for="<?php echo esc_attr( $this->get_field_id( 'style' ) ); ?>"><?php esc_html_e( 'Style', 'globalquran' ); ?></label>
 		<select class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'style' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'style' ) ); ?>">
-			<option value=""><?php esc_html_e( 'Default (from Global Quran settings)', 'global-quran' ); ?></option>
-			<option value="day" <?php selected( $style, 'day' ); ?>><?php esc_html_e( 'Day', 'global-quran' ); ?></option>
-			<option value="night" <?php selected( $style, 'night' ); ?>><?php esc_html_e( 'Night', 'global-quran' ); ?></option>
-			<option value="match" <?php selected( $style, 'match' ); ?>><?php esc_html_e( 'Match my theme', 'global-quran' ); ?></option>
+			<option value=""><?php esc_html_e( 'Default (from Global Quran settings)', 'globalquran' ); ?></option>
+			<option value="day" <?php selected( $style, 'day' ); ?>><?php esc_html_e( 'Day', 'globalquran' ); ?></option>
+			<option value="night" <?php selected( $style, 'night' ); ?>><?php esc_html_e( 'Night', 'globalquran' ); ?></option>
+			<option value="match" <?php selected( $style, 'match' ); ?>><?php esc_html_e( 'Match my theme', 'globalquran' ); ?></option>
 		</select></p>
-		<p><label for="<?php echo esc_attr( $this->get_field_id( 'size' ) ); ?>"><?php esc_html_e( 'Arabic size', 'global-quran' ); ?></label>
+		<p><label for="<?php echo esc_attr( $this->get_field_id( 'size' ) ); ?>"><?php esc_html_e( 'Arabic size', 'globalquran' ); ?></label>
 		<select class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'size' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'size' ) ); ?>">
-			<option value=""><?php esc_html_e( 'Default', 'global-quran' ); ?></option>
-			<option value="s" <?php selected( $size, 's' ); ?>><?php esc_html_e( 'Small', 'global-quran' ); ?></option>
-			<option value="m" <?php selected( $size, 'm' ); ?>><?php esc_html_e( 'Medium', 'global-quran' ); ?></option>
-			<option value="l" <?php selected( $size, 'l' ); ?>><?php esc_html_e( 'Large', 'global-quran' ); ?></option>
+			<option value=""><?php esc_html_e( 'Default', 'globalquran' ); ?></option>
+			<option value="s" <?php selected( $size, 's' ); ?>><?php esc_html_e( 'Small', 'globalquran' ); ?></option>
+			<option value="m" <?php selected( $size, 'm' ); ?>><?php esc_html_e( 'Medium', 'globalquran' ); ?></option>
+			<option value="l" <?php selected( $size, 'l' ); ?>><?php esc_html_e( 'Large', 'globalquran' ); ?></option>
 		</select></p>
 		<?php
 	}

@@ -1,11 +1,11 @@
 # Global Quran for WordPress
 
-The WordPress plugin for Global Quran. It is the second major version of the original `globalquran` plugin: **folder `global-quran/` and main file `global-quran.php`, the wordpress.org slug**. The old `{GlobalQuran}` tag still works.
+The WordPress plugin for Global Quran. It is the second major version of the original `globalquran` plugin and replaces it: **folder `globalquran/` and main file `globalquran.php`, the old wordpress.org slug**, version 3.0.0. The old `{GlobalQuran}` tag still works.
 
-- `global-quran/` is the plugin (this is what gets zipped and installed).
+- `globalquran/` is the plugin (this is what gets zipped and installed).
 - `design/` has the approved mockups (`variations-2.html` is the one that was built).
 - `wordpress-org/` has the directory icons (banner and screenshots still to make).
-- `make lint` checks PHP and JS, `make zip` builds `dist/global-quran-<version>.zip`.
+- `make lint` checks PHP and JS, `make zip` builds `dist/globalquran-<version>.zip`.
 
 ## What it does
 - **Reader**: `[globalquran]` and the "Global Quran Reader" block: the Global Quran embed in an iframe. Every embed setting is a site default on the Reader / Appearance tabs and can be overridden per shortcode or block.
