@@ -19,8 +19,9 @@
 - `svn` runs through Docker (local image `gq-svn`: alpine + subversion + rsync; Homebrew refused until the Command Line Tools are updated).
   The working copy is `dist/svn-globalquran`. For a later change: stage it there (see below), then the owner commits with:
   `docker run --rm -it -v "$PWD/dist/svn-globalquran:/wc" -w /wc gq-svn svn commit -m "<version>: <what changed>" --username ibasit --no-auth-cache`
-- Still open: confirm the `global-quran` submission is closed (the 6 Dec replies asked), remove the temporary review API key and, if wanted, the ownership TXT record
-  (both are managed in the private repositories).
+- 8 Dec: the temporary review API key is removed (private database repository).
+- Still open: the `global-quran` submission shows "waiting on action from our plugins team" on the Add your plugin page and blocks a new
+  submission until they close it (the 6 Dec reply asked). The ownership TXT record can be removed if wanted.
 
 ## Commit to SVN
 
