@@ -79,4 +79,8 @@ make svn     # lay out trunk/assets/tags for the wordpress.org SVN (see wordpres
 
 The Global Quran reader on every screen: [web](https://github.com/GlobalQuran/quran-anywhere) · [Apple TV](https://github.com/GlobalQuran/quran-anywhere-apple-tv) · [Android TV](https://github.com/GlobalQuran/quran-anywhere-android-tv) · [LG TV](https://github.com/GlobalQuran/quran-anywhere-lg-tv) · [Apple Vision Pro](https://github.com/GlobalQuran/quran-anywhere-vision-pro) · [Meta Quest](https://github.com/GlobalQuran/quran-anywhere-quest-vr) · **WordPress**
 
-Licensed GPLv2 or later, like WordPress itself.
+## License
+
+The plugin is licensed under [GPLv2 or later](LICENSE), like WordPress itself. The names "Global Quran" and "Quran Anywhere" and their logos are not covered by the license.
+
+The Quran text, translations, recitations and Mushaf fonts (from [Quran.com](https://quran.com)) come from their own sources and keep their own terms.
