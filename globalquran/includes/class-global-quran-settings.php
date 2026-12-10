@@ -30,6 +30,7 @@ class Global_Quran_Settings {
 			'theme'         => 'day',
 			'accent'        => 'd5b75b',
 			'login'         => 1,
+			'apps'          => 0,
 			'audience'      => 'everyone',
 			'quran_page'    => 0,
 			// Verse card
@@ -167,6 +168,7 @@ class Global_Quran_Settings {
 		// Visitors tab
 		if ( isset( $in['_tab_visitors'] ) ) {
 			$out['login']      = empty( $in['login'] ) ? 0 : 1;
+			$out['apps']       = empty( $in['apps'] ) ? 0 : 1;
 			$out['audience']   = self::pick( $in['audience'] ?? '', array( 'everyone', 'logged_in' ), 'everyone' );
 			$out['quran_page'] = max( 0, (int) ( $in['quran_page'] ?? 0 ) );
 		}

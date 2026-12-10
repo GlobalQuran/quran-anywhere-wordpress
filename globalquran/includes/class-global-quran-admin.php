@@ -486,6 +486,8 @@ class Global_Quran_Admin {
 		<div class="gq-card-box"><div class="gq-in">
 			<div class="gq-row"><label class="gq-t"><?php esc_html_e( 'Sign-in prompt', 'globalquran' ); ?></label><div><?php self::toggle( 'login', $s['login'] ); ?>
 				<p class="description"><?php esc_html_e( 'Reader only. Offers visitors to keep their saved verses on every device. Off: saved verses stay on the visitor’s device.', 'globalquran' ); ?></p></div></div>
+			<div class="gq-row"><label class="gq-t"><?php esc_html_e( 'Get the app links', 'globalquran' ); ?></label><div><?php self::toggle( 'apps', $s['apps'] ?? 0 ); ?>
+				<p class="description"><?php esc_html_e( 'Reader only. Off by default. On: a “Get the app” row in the reader’s surah menu and, on Android phones, a small card that links to the free Global Quran apps.', 'globalquran' ); ?></p></div></div>
 			<div class="gq-row"><label class="gq-t"><?php esc_html_e( 'Who sees the reader', 'globalquran' ); ?></label><div>
 				<select name="<?php echo esc_attr( self::f( 'audience' ) ); ?>">
 					<option value="everyone"<?php selected( $s['audience'], 'everyone' ); ?>><?php esc_html_e( 'Everyone', 'globalquran' ); ?></option>
@@ -546,7 +548,7 @@ class Global_Quran_Admin {
 			<h3><?php esc_html_e( 'The reader (the whole Quran)', 'globalquran' ); ?></h3>
 			<pre class="gq-code">[globalquran]
 [globalquran surah="36" translation="en.sahih,ur.jalandhry" theme="night" height="600"]</pre>
-			<p class="description"><?php esc_html_e( 'Options: surah, ayah, translation (ids, or none), theme (day, night, auto), accent (hex colour), font (mushaf, amiri, me), sidebar, player, login (yes or no), height (px). Anything you leave out comes from your settings. The old {GlobalQuran} tag still shows the reader.', 'globalquran' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Options: surah, ayah, translation (ids, or none), theme (day, night, auto), accent (hex colour), font (mushaf, amiri, me), sidebar, player, login, apps (yes or no), height (px). Anything you leave out comes from your settings. The old {GlobalQuran} tag still shows the reader.', 'globalquran' ); ?></p>
 
 			<h3><?php esc_html_e( 'Verse cards (one ayah or a range)', 'globalquran' ); ?></h3>
 			<pre class="gq-code">[globalquran_verse ref="2:255"]

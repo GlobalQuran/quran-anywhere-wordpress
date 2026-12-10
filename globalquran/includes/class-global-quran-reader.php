@@ -44,6 +44,7 @@ class Global_Quran_Reader {
 		$side  = array_key_exists( 'sidebar', $atts ) ? Global_Quran_Settings::bool( $atts['sidebar'] ) : (bool) $s['sidebar'];
 		$play  = array_key_exists( 'player', $atts ) ? Global_Quran_Settings::bool( $atts['player'] ) : (bool) $s['player'];
 		$login = array_key_exists( 'login', $atts ) ? Global_Quran_Settings::bool( $atts['login'] ) : (bool) $s['login'];
+		$apps  = array_key_exists( 'apps', $atts ) ? Global_Quran_Settings::bool( $atts['apps'] ) : (bool) ( $s['apps'] ?? 0 );
 		// a verse card's "Read in full" link opens the reader at that verse: ?globalquran_ref=2:255
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, digits only
 		$ref = isset( $_GET['globalquran_ref'] ) && is_string( $_GET['globalquran_ref'] ) ? sanitize_text_field( wp_unslash( $_GET['globalquran_ref'] ) ) : '';
@@ -83,6 +84,9 @@ class Global_Quran_Reader {
 		}
 		if ( ! $login ) {
 			$q['login'] = '0';
+		}
+		if ( $apps ) { // off unless the site owner turns it on
+			$q['apps'] = '1';
 		}
 		if ( trim( (string) $s['api_url'] ) !== '' ) {
 			$q['api'] = Global_Quran_Settings::api_base();
